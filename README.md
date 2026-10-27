@@ -1,0 +1,175 @@
+# Ferretería El Progreso
+
+Proyecto académico de inventario y cotizaciones de la UES.
+La base principal es CouchDB. La API Rust permite gestionar productos y movimientos,
+consultar existencias e historial, detectar stock mínimo y emitir cotizaciones con
+precios conservados. La interfaz TypeScript sigue pendiente.
+
+## Punto de avance — 26 de octubre de 2026
+
+1. **Entorno del prototipo:** CouchDB local y réplica simulada en Docker; PostgreSQL
+   opcional para la comparación pendiente de revisión docente.
+2. **Modelo y ejemplos completados:** cuatro productos, tres movimientos y una
+   cotización, con índices y replicación configurados.
+3. **API Rust:** catálogo, inventario, cotizaciones y cuentas individuales implementados.
+   Incluye entradas, salidas, historial, existencias, alertas y roles por usuario.
+   Las cotizaciones calculan totales, conservan precios y vigencia y admiten reintentos.
+
+El módulo de inventario conserva un diario persistente para resolver escrituras
+inciertas antes de aceptar otra operación. Repetir el mismo ID y contenido devuelve
+el movimiento original. Se rechazan salidas sin existencias y reutilizar un ID con
+otro contenido. La garantía requiere un único escritor local y conservar su volumen;
+no admite ventas simultáneas desde la réplica remota. Véase [API](docs/API.md).
+
+La API 0.4.0 está encendida en Docker. Incluye edición de catálogo con control de
+revisión, cuentas individuales y roles administrador/vendedor/lectura. Las
+contraseñas se guardan como hash Argon2id; las sesiones vencen y pueden revocarse.
+
+Pasaron 33 pruebas Rust, formato y Clippy. También comprobé el login, permisos,
+consultas y cierre de sesión por HTTP. Los datos originales siguen intactos: cuatro
+productos, tres movimientos, una cotización y las mismas 95 bolsas de cemento.
+
+**El paso 3 queda completado.** Sigue el paso 4: interfaz TypeScript y generación de PDF.
+
+Para iniciar sesión como administrador usa el usuario `admin` y la contraseña de
+`API_BOOTSTRAP_PASSWORD` en `.env`. Cambia la contraseña desde `/api/auth/password`
+cuando estés listo; el valor de bootstrap solo crea la primera cuenta.
+
+Se conserva la decisión de preparar datos e índices directamente en CouchDB,
+sin volver a añadir al proyecto los scripts de carga de un solo uso.
+
+## Encender y detener
+
+```bash
+cd /home/mrxto/Documentos/FERRETERIA_EL_PROGRESO
+docker compose up
+```
+
+Este comando enciende la API Rust y CouchDB local y remoto. La primera vez construye
+la imagen de la API. La terminal muestra sus registros;
+`Ctrl+C` los detiene. Para dejarlos en segundo plano usa `docker compose up -d`.
+
+```bash
+docker compose ps -a
+docker compose stop
+```
+
+Las bases, documentos, índices y configuraciones de replicación ya se crearon
+directamente en CouchDB. Se conservan en los volúmenes de Docker; no hay un script
+que vuelva a crearlos en cada arranque. No uses `docker compose down -v`: elimina
+los volúmenes y sus datos.
+
+## API de productos, inventario y cotizaciones
+
+Abre http://localhost:3000/health para comprobar la conexión de la API con la base.
+La primera vez, `.env` incluye `API_BOOTSTRAP_USER` y `API_BOOTSTRAP_PASSWORD` para
+crear la cuenta administradora. Luego inicia sesión en `POST /api/auth/login`; la
+respuesta contiene un token válido por 8 horas. Envía ese token como
+`Authorization: Bearer ...` a las rutas. Un administrador gestiona cuentas en
+`/api/usuarios`, asignando roles `administrador`, `vendedor` o `lectura`.
+
+Consulta la [guía de la API](docs/API.md) para las rutas, ejemplos de peticiones,
+validaciones y explicación de los archivos Rust. Tras modificar código, reconstruye
+con `docker compose up --build`.
+
+## Abrir la base
+
+- Local: http://localhost:5984/_utils/
+- Remoto simulado: http://localhost:5985/_utils/
+
+Entra con `COUCHDB_USER` y `COUCHDB_PASSWORD` del archivo oculto `.env`.
+Ambas instancias están en esta computadora; la segunda todavía no está alojada en
+internet. Los puertos solo son accesibles desde esta computadora.
+
+Abre **ferreteria** y después **All Documents**. Contiene datos ficticios:
+
+| Tipo | Cantidad | Contenido |
+|---|---:|---|
+| Producto | 4 | Cemento, tubo PVC, pintura y cable |
+| Movimiento | 3 | Entrada de 100 bolsas, salida de 5 y entrada de 100 metros de cable |
+| Cotización | 1 | Cuatro productos, total $95.31 |
+
+También aparecen tres documentos `_design/` que corresponden a índices de
+búsqueda; no son productos ni movimientos. CouchDB almacena documentos JSON, no
+tablas SQL. El campo `tipo` distingue productos, movimientos y cotizaciones.
+
+La base **ferreteria_demo** conserva los tres ejemplos antiguos de infraestructura.
+Las bases que comienzan por `_` son internas. `_replicator` contiene la configuración
+persistente de replicación; no compartas su contenido, porque incluye credenciales.
+
+El [modelo de datos](docs/MODELO_DATOS.md) explica los campos y las reglas.
+La API ya valida productos, inventario y cotizaciones, y aplica los roles por cuenta.
+La interfaz sigue pendiente.
+
+## Archivos del proyecto
+
+| Archivo | Para qué se conserva |
+|---|---|
+| `compose.yaml` | Encender servicios, conectar puertos y utilizar volúmenes |
+| `.env` | Credenciales y puertos de esta computadora; no subir al repositorio |
+| `.env.example` | Plantilla de configuración sin contraseñas |
+| `infra/couchdb/single-node.ini` | Configuración de cada instancia de CouchDB |
+| `docs/MODELO_DATOS.md` | Explicación del modelo y sus reglas |
+| `docs/API.md` | Cómo utilizar la API y sus permisos |
+| `backend/` | Código Rust, dependencias y construcción de la API |
+| `.gitignore` | Excluir credenciales y respaldos del repositorio |
+
+Los archivos de carga, ejemplos, esquemas y verificación usados en la preparación
+se retiraron de la carpeta del proyecto después de cargar y comprobar los datos.
+Su copia está fuera del proyecto, en `../RESPALDOS_FERRETERIA/`. Ese ZIP es un
+respaldo de archivos de preparación, no un respaldo completo de la base de datos.
+
+## PostgreSQL opcional para la comparación futura
+
+La referencia relacional sigue pendiente de acuerdo con el docente y todavía no
+implementa la API equivalente requerida para comparar arquitecturas. Para levantar
+PostgreSQL como servicio auxiliar:
+
+```bash
+docker compose --profile comparacion up
+```
+
+Completa `POSTGRES_PASSWORD` en `.env` antes de usar esa opción.
+
+- PostgreSQL: `localhost:5433`, base `ferreteria`, usuario `ferreteria_admin`.
+
+Fauxton administra CouchDB. No hay sincronización entre PostgreSQL y CouchDB. Los
+datos SQL de demostración ya existentes se conservan pero no se vuelven a cargar
+por archivos de inicialización.
+
+Para apagar solo las herramientas SQL conservando sus datos:
+
+```bash
+docker compose --profile comparacion stop postgres
+```
+
+Cambiar de perfil no apaga servicios que ya estaban funcionando. Los servicios SQL
+no vuelven a arrancar automáticamente al reiniciar Docker.
+
+## Si cambias de computadora
+
+Copiar esta carpeta no copia las bases: los datos están en volúmenes Docker.
+En una computadora nueva, completa `.env` a partir de `.env.example` y restaura un
+respaldo de las bases o prepara bases, permisos y replicación desde Fauxton/API.
+El arranque actual ya no carga datos ni configura bases vacías automáticamente.
+También debes crear la cuenta `COUCHDB_API_USER`, asignarla como miembro de
+`ferreteria` y completar su contraseña y las dos claves API en `.env`.
+
+Cambiar una contraseña en `.env` no actualiza todas las credenciales guardadas:
+también deben actualizarse las cuentas persistidas y los documentos de replicación
+según el servicio. Antes de migrar versiones o volúmenes, prepara un respaldo.
+
+## Comprobación realizada
+
+Se insertaron ocho documentos en `ferreteria` local y se verificó su contenido en
+la réplica remota, sin conflictos. Se probaron las consultas de productos,
+movimientos y cotizaciones y sus índices. El ejemplo deja 95 bolsas de cemento y
+una cotización de $95.31. Esto comprueba la carga y replicación de los datos de ejemplo.
+
+Las 33 pruebas Rust (15 unitarias y 18 de integración) cubren catálogo, permisos,
+validaciones, doble salida simultánea, diez reintentos sin duplicados, pérdida de
+respuesta, cancelación, recuperación al reiniciar, historial paginado, conflictos,
+fracciones y fallos del diario. Usan un servidor temporal de prueba y no modifican
+tus bases. Las pruebas de desconexión remota de la aplicación siguen pendientes.
+Las pruebas de cotizaciones cubren redondeo, límites, permisos, conservación de
+precios, reintentos y paginación.
