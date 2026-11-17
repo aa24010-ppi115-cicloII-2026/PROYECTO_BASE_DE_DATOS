@@ -77,6 +77,7 @@ git remote add origin https://github.com/aa24010-ppi115-cicloII-2026/PROYECTO_BA
 git fetch origin main
 git switch -c main --track origin/main
 git switch -c preparacion-local
+git branch -m cortez
 ```
 
 | Comando | Qué hace |
@@ -87,10 +88,13 @@ git switch -c preparacion-local
 | `git fetch origin main` | Descarga el historial y el código de la rama remota. |
 | `git switch -c main --track origin/main` | Deja la rama local siguiendo a la rama remota. |
 | `git switch -c preparacion-local` | Crea la rama para nuestro trabajo de preparación. |
+| `git branch -m cortez` | Renombra esa rama a `cortez`, el nombre elegido por Rodrigo, conservando sus commits. |
 
 **Resultado verificado:** se descargó el commit
 `1459af0145c26fae322b3289484914cbf004f25f`. Los cambios de preparación están en
-`preparacion-local`. Su guardado en Git se explica al cierre de este documento;
+`cortez`, creada inicialmente como `preparacion-local` y renombrada después a
+petición de Rodrigo. El cambio de nombre se incluye en este paso para mantener
+las instrucciones de ramas juntas. Su guardado en Git se explica al cierre de este documento;
 no se ha realizado una publicación remota.
 Esta secuencia registra la descarga realizada; no hay que repetirla en la carpeta existente.
 
@@ -485,6 +489,7 @@ git commit -m "Prepara y verifica el backend local con respaldo y restauracion"
 ```
 
 `git add` selecciona los archivos del cambio. `git commit` guarda una versión
-en el historial de la rama local `preparacion-local`. No envía archivos a GitHub.
+en el historial de la rama local, cuyo nombre actual es `cortez`. El commit de los
+avances es `070adf3`; cambiar el nombre de la rama lo conserva. No envía archivos a GitHub.
 Las credenciales de `.env` y la carpeta `backups/` quedan fuera del commit.
 La copia del respaldo a otro dispositivo no forma parte de este paso.
