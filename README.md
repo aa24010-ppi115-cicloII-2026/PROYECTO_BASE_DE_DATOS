@@ -40,8 +40,57 @@ sin volver a añadir al proyecto los scripts de carga de un solo uso.
 
 ## Encender y detener
 
+### Preparar una computadora nueva
+
+Desde la carpeta del repositorio, con Python 3, Docker y Compose disponibles:
+
 ```bash
-cd /home/mrxto/Documentos/FERRETERIA_EL_PROGRESO
+python3 scripts/iniciar_local.py
+```
+
+El script crea `.env` con contraseñas aleatorias si no existe y conserva uno ya
+preparado. Utiliza el formato simple `CLAVE=valor` de `.env.example`, sin comillas
+ni expansiones. Arranca las dos instancias CouchDB, crea las bases internas y
+`ferreteria`, prepara la cuenta de servicio como miembro y los tres índices que
+requiere la API. Configura replicación continua de local a remoto usando los
+nombres de servicio de Compose. No carga productos ni movimientos de ejemplo.
+
+Después construye y arranca la API y comprueba salud, login, perfil, listado de
+productos, listado de cotizaciones y logout. Una configuración de replicación
+existente diferente detiene la preparación sin sobrescribirla. Tampoco cambia
+contraseñas de cuentas existentes. La comprobación de login usa la contraseña
+de bootstrap: si ya la cambiaste desde la API, esa comprobación requerirá ajuste.
+
+Las credenciales permanecen en `.env`, excluido de Git, y en el documento de
+replicación protegido por CouchDB. No compartas esos archivos/documentos.
+Configurar la replicación no verifica su convergencia: queda comprobarla con un
+flujo de datos. Las pruebas Rust y los flujos de escritura se verifican aparte.
+
+Para comprobar o detener los servicios:
+
+```bash
+docker compose ps
+docker compose logs --tail=80 api
+docker compose stop
+```
+
+No uses `docker compose down -v`: elimina los datos persistidos.
+
+Para comprobar pruebas Rust, permisos, indisponibilidad de la réplica, reinicios
+y respaldo/restauración en un entorno separado:
+
+```bash
+python3 scripts/verificar_backend_local.py
+```
+
+Este comando utiliza datos ficticios, pausa brevemente los servicios de la
+ferretería y guarda el informe y respaldo privados en `backups/`. Consulta
+[el registro de instalación y verificación](docs/INSTALACION_LOCAL.md) para conocer
+los pasos, los resultados ya comprobados y las verificaciones aún pendientes.
+
+### Arranques posteriores
+
+```bash
 docker compose up
 ```
 
@@ -150,10 +199,10 @@ no vuelven a arrancar automáticamente al reiniciar Docker.
 
 Copiar esta carpeta no copia las bases: los datos están en volúmenes Docker.
 En una computadora nueva, completa `.env` a partir de `.env.example` y restaura un
-respaldo de las bases o prepara bases, permisos y replicación desde Fauxton/API.
-El arranque actual ya no carga datos ni configura bases vacías automáticamente.
-También debes crear la cuenta `COUCHDB_API_USER`, asignarla como miembro de
-`ferreteria` y completar su contraseña y las dos claves API en `.env`.
+respaldo de las bases si necesitas conservar las operaciones anteriores. Para un
+entorno vacío, `python3 scripts/iniciar_local.py` prepara bases, cuenta de servicio,
+permisos, índices y replicación. `docker compose up` por sí solo no realiza esa
+preparación y ninguno de los dos comandos restaura los datos del otro equipo.
 
 Cambiar una contraseña en `.env` no actualiza todas las credenciales guardadas:
 también deben actualizarse las cuentas persistidas y los documentos de replicación

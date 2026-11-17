@@ -3,3 +3,5 @@
 !.env.example
 backups/
 backend/target/
+__pycache__/
+*.pyc
