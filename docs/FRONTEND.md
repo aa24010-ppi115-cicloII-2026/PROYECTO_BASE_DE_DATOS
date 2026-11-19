@@ -49,6 +49,14 @@ y el control de permisos del backend. Las pantallas respetan esas reglas:
 
 Aunque una pantalla oculte un botón según el rol, la API sigue validando el permiso.
 
+**Modo de arranque actual:** la web ya está incluida en `compose.yaml`.
+Para preparar una computadora nueva y migrar desde el servidor Node anterior,
+seguir primero [DOCKER_FRONTEND.md](DOCKER_FRONTEND.md). Después basta ejecutar
+`docker compose up -d --build` desde la raíz. Rodrigo construyó la imagen y se verificaron los cuatro contenedores saludables.
+En esta PC Docker utiliza **http://127.0.0.1:4174**, guardado en `.env`.
+Las secciones siguientes de herramientas describen la alternativa para desarrollar
+con Node directamente; no hace falta instalar Node en la PC para el modo Docker.
+
 ## 3. Comprobar herramientas y puertos
 
 Desde la terminal:
@@ -75,7 +83,7 @@ mismo origen, sin añadir CORS al backend. El navegador no recibe credenciales d
 Ambos servidores se mantienen accesibles solo desde esta PC. Esta preparación
 no publica la aplicación en internet.
 
-## 4. Instalar la dependencia del frontend
+## 4. Instalar las dependencias para desarrollar con Node
 
 Desde la carpeta del frontend:
 
@@ -85,8 +93,8 @@ npm ci
 ```
 
 `cd` entra en la carpeta. `npm ci` instala exactamente la versión fijada en
-`package-lock.json`, sin cambiar el archivo de dependencias. La única dependencia
-de desarrollo de esta primera versión es TypeScript 6.0.3.
+`package-lock.json`, sin cambiar el archivo de dependencias. La versión inicial instaló TypeScript 6.0.3; ahora también se incluye Playwright
+1.62.1 para las comprobaciones del navegador.
 
 **Preparación efectuada en esta sesión:** por las restricciones de red del
 ejecutor se descargó el paquete oficial con `curl` y se instaló desde una caché
@@ -119,29 +127,31 @@ npm run check
 
 ## 6. Encender la web
 
-El backend debe estar encendido. Si está detenido, desde su carpeta:
+Con las bases ya preparadas y el puerto 4173 disponible, desde la raíz:
 
 ```bash
 cd "/home/rodrigo/Documentos/Bases de datos/PROYECTO_BASE_DE_DATOS"
-docker compose up -d
+docker compose up -d --build
 ```
 
-Después, para compilar y encender el frontend:
+En esta PC abrir **http://127.0.0.1:4174** (puerto guardado en `.env`). La web espera a que la API esté saludable.
+`docker compose ps` permite consultar su estado; `docker compose stop` apaga
+los servicios conservando sus datos. Véase la guía de Docker para el primer
+cambio desde el proceso Node que ya estaba abierto.
+
+Como alternativa de desarrollo, conservar el backend encendido y ejecutar solo
+un servidor frontend, desde su carpeta:
 
 ```bash
 cd "/home/rodrigo/Documentos/Bases de datos/PROYECTO_BASE_DE_DATOS/frontend"
 npm run dev
 ```
 
-`npm run dev` construye los archivos y deja el servidor web ejecutándose en esa
-terminal. Abrir **http://127.0.0.1:4173**. Para detener solo la web, pulsar `Ctrl+C`
-en la terminal donde se está ejecutando. Eso no apaga los contenedores del backend.
-
-Si aparece `ERR_CONNECTION_REFUSED`, comprobar primero que este servidor está
-encendido: el frontend se ejecuta con Node.js y todavía no forma parte de Docker
-Compose. En esta preparación ocurrió con la API saludable y el servidor web
-detenido. Se ejecutó de nuevo `npm run dev` y se comprobó HTTP 200 en el 4173 y
-`{"couchdb":"ok","status":"ok"}` en `http://127.0.0.1:4173/health`.
+Este proceso ocupa el 4173 y se apaga con `Ctrl+C` en su terminal. No ejecutar
+simultáneamente el frontend Docker en ese mismo puerto.
+El incidente anterior de `ERR_CONNECTION_REFUSED` ocurrió cuando la API seguía
+saludable pero ese proceso Node se había detenido; en aquel momento aún no
+existía el servicio frontend en Compose.
 
 El servidor de esta versión no recompila al guardar un archivo fuente. Después
 de un cambio en TypeScript o CSS, ejecutar `npm run build` desde otra terminal
@@ -173,8 +183,10 @@ credenciales del backend ni lo entrega como archivo público.
 En la esquina superior derecha se puede alternar entre **Claro** y **Oscuro**.
 La elección se conserva al recargar y se mantiene en las pantallas de productos,
 inventario y cotizaciones. Cambiar el tema no borra los campos de los formularios.
-En móvil el control muestra únicamente su icono. El selector de idioma todavía
-no está implementado; la interfaz está en español.
+En móvil el control de tema muestra únicamente su icono. Junto a él se encuentra
+el selector **Español / English**, también disponible en los diálogos. Cambiar
+el idioma conserva campos, sesión y borradores. Las traducciones cubren las
+pantallas, avisos, validaciones y PDF; consultar [IDIOMAS.md](IDIOMAS.md).
 
 Usar una cuenta existente de la aplicación. Para la cuenta inicial, consultar
 `API_BOOTSTRAP_USER` y `API_BOOTSTRAP_PASSWORD` en el `.env` privado del proyecto.
@@ -238,7 +250,9 @@ cd "/home/rodrigo/Documentos/Bases de datos/PROYECTO_BASE_DE_DATOS/frontend"
 npm test
 ```
 
-**Resultado actual:** 14 pruebas pasaron: 7 del cliente inicial, 4 del PDF y 3 de cuentas.
+**Resultado actual:** 18 pruebas pasaron: 7 del cliente inicial, 5 del PDF, 3 de
+cuentas, 2 de traducciones y 1 del proxy. También se comprobaron seis grupos
+de pantallas en ambos idiomas con una API simulada, sin escribir en CouchDB.
 Las pruebas del cliente cubren cantidades, centavos, límites, redondeo
 preciso, escape de contenido y manejo HTTP de sesión, permisos y respuestas inciertas.
 Son pruebas del cliente; no sustituyen los flujos del navegador contra la API real.
@@ -274,7 +288,9 @@ Las pantallas de cuentas y contraseñas ya están implementadas; consultar
 - La paginación con 61 productos, los conflictos de revisión y las respuestas
   retrasadas ya se comprobaron contra la API real. El procedimiento y la limpieza
   se explican en [PRUEBAS_FRONTEND.md](PRUEBAS_FRONTEND.md).
-- Empaquetar o automatizar el arranque del frontend si se desea incorporarlo a Docker.
+- Docker e idiomas ya están incorporados y comprobados. El frontend Docker está
+  saludable en 4174 y su `/health` alcanza la API y CouchDB. Consultar
+  [DOCKER_FRONTEND.md](DOCKER_FRONTEND.md) e [IDIOMAS.md](IDIOMAS.md).
 
 El frontend no funciona sin la API local. La prueba de continuidad del backend
 no convierte estas pantallas en una aplicación independiente de CouchDB local.

@@ -12,7 +12,8 @@
     "dev": "npm run build && node server.mjs",
     "start": "node server.mjs",
     "test": "npm run build && node --test --test-isolation=none test/*.test.mjs",
-    "test:browser": "npm run build && node scripts/browser-regression.mjs"
+    "test:browser": "npm run build && node scripts/browser-regression.mjs",
+    "test:languages": "npm run build && node scripts/check-languages.mjs"
   },
   "devDependencies": {
     "typescript": "6.0.3",

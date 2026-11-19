@@ -8,7 +8,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 
 export function makeServer(apiBase = 'http://127.0.0.1:3010') {
   const target = new URL(apiBase);
-  if (target.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(target.hostname) || target.username || target.password || target.pathname !== '/' || target.search || target.hash) {
+  if (target.protocol !== 'http:' || !['127.0.0.1', 'localhost', 'api'].includes(target.hostname) || target.username || target.password || target.pathname !== '/' || target.search || target.hash) {
     throw new Error('API_BASE_URL debe apuntar a una API HTTP local, sin credenciales ni ruta.');
   }
   return createServer(async (req, res) => {
@@ -58,5 +58,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('FRONTEND_PORT inválido.');
   const server = makeServer(process.env.API_BASE_URL);
   server.on('error', (error) => { console.error('No se pudo iniciar la web:', error.message); process.exitCode = 1; });
-  server.listen(port, '127.0.0.1', () => console.log(`Ferretería El Progreso: http://127.0.0.1:${port}`));
+  const host = process.env.FRONTEND_HOST || '127.0.0.1';
+  if (!['127.0.0.1', '0.0.0.0'].includes(host)) throw new Error('FRONTEND_HOST inválido.');
+  server.listen(port, host, () => console.log(`Ferretería El Progreso: http://127.0.0.1:${port}`));
 }

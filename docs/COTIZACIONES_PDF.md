@@ -35,6 +35,11 @@ La API y el frontend locales sí deben estar encendidos.
 La procedencia completa está en
 [`frontend/assets/vendor/README.md`](../frontend/assets/vendor/README.md).
 
+El PDF utiliza el idioma seleccionado al iniciar su descarga. Etiquetas, unidades,
+condiciones y fechas están disponibles en español e inglés; las descripciones,
+códigos, responsable e importes conservan los datos guardados. Véase
+[IDIOMAS.md](IDIOMAS.md).
+
 ## 3. Construir el documento
 
 `frontend/src/quote-pdf.ts` genera una hoja A4 con:

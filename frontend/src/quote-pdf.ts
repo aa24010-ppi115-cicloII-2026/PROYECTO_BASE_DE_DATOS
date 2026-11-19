@@ -1,4 +1,5 @@
-import { money, quantity } from './domain.js';
+import { currentLanguage, locale, translate } from './i18n.js';
+import type { Language } from './i18n.js';
 import type { Quote } from './domain.js';
 
 type Color = unknown;
@@ -63,8 +64,11 @@ function wrap(text: string, font: Font, size: number, width: number): string[] {
 }
 
 /** Recibe únicamente una cotización persistida. Nunca consulta ni recalcula precios del catálogo. */
-export async function buildQuotePdf(quote: Quote, resources: PdfResources): Promise<Uint8Array> {
+export async function buildQuotePdf(quote: Quote, resources: PdfResources, language: Language = currentLanguage()): Promise<Uint8Array> {
   validate(quote);
+  const t = (source: string) => translate(source, language);
+  const money = (cents: number) => new Intl.NumberFormat(locale(language), { style: 'currency', currency: 'USD' }).format(cents / 100);
+  const quantity = (mills: number) => new Intl.NumberFormat(locale(language), { maximumFractionDigits: 3 }).format(mills / 1000);
   const { library, fontkit } = resources;
   const pdf = await library.PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -81,22 +85,23 @@ export async function buildQuotePdf(quote: Quote, resources: PdfResources): Prom
   const id = quote._id.replace(/^cotizacion:/, '');
   const reference = id.slice(-8).toUpperCase();
   const issued = new Date(quote.creado_en);
-  pdf.setTitle(`Cotización ${id} · Ferretería El Progreso`);
+  pdf.setTitle(t(`Cotización ${id} · Ferretería El Progreso`));
   pdf.setAuthor('Ferretería El Progreso');
-  pdf.setSubject('Cotización comercial · No es factura fiscal');
-  pdf.setCreator('Ferretería El Progreso · Aplicación local');
+  pdf.setSubject(t('Cotización comercial · No es factura fiscal'));
+  pdf.setCreator(t('Ferretería El Progreso · Aplicación local'));
   pdf.setCreationDate(issued); pdf.setModificationDate(issued);
 
   const W = 595.28, H = 841.89, left = 40, right = W - 40;
   const purple = library.rgb(.31, .18, .43), ink = library.rgb(.19, .16, .22);
   const muted = library.rgb(.43, .39, .48), lineColor = library.rgb(.88, .86, .91);
   const pale = library.rgb(.96, .95, .98);
-  const formatDate = (date: string) => new Intl.DateTimeFormat('es-SV', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/El_Salvador' }).format(new Date(date));
+  const formatDate = (date: string) => new Intl.DateTimeFormat(locale(language), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/El_Salvador' }).format(new Date(date));
   let page!: Page;
   let y = 0;
   const text = (value: string, x: number, top: number, size = 9, strong = false, color = ink) => page.drawText(value, { x, y: top, size, font: strong ? bold : font, color });
   const rule = (top: number) => page.drawLine({ start: { x: left, y: top }, end: { x: right, y: top }, thickness: .6, color: lineColor });
   const aligned = (value: string, edge: number, top: number, width: number, size = 9, strong = false) => {
+    value = t(value);
     const face = strong ? bold : font;
     while (size > 6 && face.widthOfTextAtSize(value, size) > width) size -= .25;
     text(value, edge - face.widthOfTextAtSize(value, size), top, size, strong);
@@ -105,25 +110,25 @@ export async function buildQuotePdf(quote: Quote, resources: PdfResources): Prom
     page = pdf.addPage([W, H]);
     page.drawRectangle({ x: left, y: H - 82, width: 44, height: 44, color: purple });
     page.drawImage(logo, { x: left + 3, y: H - 79, width: 38, height: 38 });
-    text('EL PROGRESO', left + 56, H - 54, 17, true, purple);
-    text('FERRETERÍA', left + 57, H - 71, 8, false, muted);
+    text(t('EL PROGRESO'), left + 56, H - 54, 17, true, purple);
+    text(t('FERRETERÍA'), left + 57, H - 71, 8, false, muted);
     aligned('COTIZACIÓN', right, H - 52, 160, 13, true);
     aligned(reference, right, H - 72, 160, 10);
-    text('Referencia: ' + id, left, H - 103, 8, false, muted);
+    text(t('Referencia:') + ' ' + id, left, H - 103, 8, false, muted);
     if (!continuation) {
       rule(H - 119);
-      text('EMISIÓN', left, H - 139, 7, true, muted);
+      text(t('EMISIÓN'), left, H - 139, 7, true, muted);
       text(formatDate(quote.creado_en), left, H - 156, 9);
-      text('VÁLIDA HASTA', 315, H - 139, 7, true, muted);
+      text(t('VÁLIDA HASTA'), 315, H - 139, 7, true, muted);
       text(formatDate(quote.valida_hasta), 315, H - 156, 9);
-      text('Hora de El Salvador · Moneda USD', left, H - 177, 8, false, muted);
+      text(t('Hora de El Salvador · Moneda USD'), left, H - 177, 8, false, muted);
       y = H - 200;
     } else {
-      text('Detalle de productos · continuación', left, H - 124, 8, false, muted);
+      text(t('Detalle de productos · continuación'), left, H - 124, 8, false, muted);
       y = H - 145;
     }
     page.drawRectangle({ x: left, y: y - 25, width: right - left, height: 25, color: pale });
-    text('PRODUCTO', left + 10, y - 16, 7, true, purple);
+    text(t('PRODUCTO'), left + 10, y - 16, 7, true, purple);
     aligned('CANTIDAD', 350, y - 16, 60, 7, true);
     aligned('PRECIO USD', 443, y - 16, 75, 7, true);
     aligned('SUBTOTAL', right - 10, y - 16, 94, 7, true);
@@ -148,22 +153,22 @@ export async function buildQuotePdf(quote: Quote, resources: PdfResources): Prom
   if (y < 240) nextPage(true);
   y -= 35;
   page.drawRectangle({ x: 315, y: y - 42, width: right - 315, height: 57, color: pale });
-  text('TOTAL USD', 329, y - 9, 8, true, purple);
+  text(t('TOTAL USD'), 329, y - 9, 8, true, purple);
   aligned(money(quote.total_centavos), right - 12, y - 30, 207, 18, true);
   y -= 79;
-  text('CONDICIONES', left, y, 8, true, purple); y -= 18;
+  text(t('CONDICIONES'), left, y, 8, true, purple); y -= 18;
   for (const sentence of [
     'Los precios y la vigencia corresponden a la cotización guardada.',
     'Cotizar no reserva ni descuenta inventario. No es una factura fiscal.',
     'Esta versión no añade impuestos, descuentos ni cargos.',
-    'Responsable: ' + quote.actor_id.replace(/^usuario:/, ''),
+    t('Responsable:') + ' ' + quote.actor_id.replace(/^usuario:/, ''),
   ]) {
-    for (const part of wrap(sentence, font, 8, right - left)) { text(part, left, y, 8, false, muted); y -= 13; }
+    for (const part of wrap(t(sentence), font, 8, right - left)) { text(part, left, y, 8, false, muted); y -= 13; }
   }
   const pages = pdf.getPages();
   pages.forEach((item, index) => {
     page = item; rule(53);
-    text('Ferretería El Progreso · Cotización comercial', left, 36, 7, false, muted);
+    text(t('Ferretería El Progreso · Cotización comercial'), left, 36, 7, false, muted);
     aligned(`Página ${index + 1} de ${pages.length}`, right, 36, 100, 7);
   });
   return pdf.save();
@@ -197,9 +202,10 @@ async function loadResources(): Promise<PdfResources> {
 }
 
 export async function downloadQuotePdf(quote: Quote): Promise<void> {
+  const language = currentLanguage();
   const filename = quoteFilename(quote);
   if (!resourcesPromise) resourcesPromise = loadResources().catch(error => { resourcesPromise = undefined; throw error; });
-  const bytes = await buildQuotePdf(quote, await resourcesPromise);
+  const bytes = await buildQuotePdf(quote, await resourcesPromise, language);
   const url = URL.createObjectURL(new Blob([new Uint8Array(bytes).buffer], { type: 'application/pdf' }));
   const link = document.createElement('a'); link.href = url; link.download = filename;
   document.body.append(link); link.click(); link.remove();

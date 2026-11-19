@@ -259,7 +259,9 @@ class Verification:
         # Usar nombres nuevos y una red propia: jamás montar volúmenes originales aquí.
         config['name'] = self.restore_project
         config.pop('networks', None)
-        config['services'].pop('postgres', None)
+        # La restauración verifica únicamente los tres servicios con estado.
+        config['services'] = {name: item for name, item in config['services'].items()
+                              if name in image_map}
         used_volumes = set()
         for service, item in config['services'].items():
             item.pop('build', None)

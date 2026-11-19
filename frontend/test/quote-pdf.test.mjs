@@ -79,3 +79,18 @@ test('un carácter no representable produce un error explícito en vez de perder
   const altered = structuredClone(quote); altered.lineas[0].descripcion = 'Producto 🛠';
   await assert.rejects(buildQuotePdf(altered, resources), /carácter/);
 });
+
+test('PDF en inglés traduce etiquetas y unidades sin cambiar descripciones, importes ni fechas originales', async () => {
+  const original = structuredClone(quote);
+  original.lineas[0].descripcion = 'Producto'; // Coincide con una etiqueta: sigue siendo un dato.
+  original.actor_id = 'usuario:Administrador';
+  const before = structuredClone(original);
+  const bytes = await buildQuotePdf(original, resources, 'en');
+  const content = await inspect(bytes);
+  for (const text of ['QUOTE', 'ISSUED', 'VALID UNTIL', 'PRODUCT', 'QUANTITY', 'TERMS', 'Page 1 of 1', 'gallon', '$18.50', 'Producto', 'Recorded by: Administrador']) assert.ok(content.includes(text), text);
+  assert.ok(!content.includes('COTIZACIÓN'));
+  const doc = await library.PDFDocument.load(bytes, { updateMetadata: false });
+  assert.equal(doc.getCreationDate().toISOString(), quote.creado_en);
+  assert.equal(doc.getModificationDate().toISOString(), quote.creado_en);
+  assert.deepEqual(original, before);
+});

@@ -6,9 +6,29 @@ consultar existencias e historial, detectar stock mínimo y emitir cotizaciones 
 precios conservados. La primera interfaz TypeScript permite iniciar sesión y
 gestionar productos, inventario y cotizaciones. Las cotizaciones guardadas se pueden descargar como PDF.
 
-## Abrir las pantallas — avance del 17 de noviembre de 2026
+## Abrir las pantallas
 
-Con el backend encendido en el puerto 3010 y Node.js 24 disponible:
+En una instalación ya preparada, desde la raíz del repositorio:
+
+```bash
+docker compose up -d --build
+```
+
+En la PC de Rodrigo abrir **http://127.0.0.1:4174** (`FRONTEND_PORT=4174` en
+`.env`; el puerto predeterminado de una instalación nueva es 4173).
+Este comando incluye frontend, API y ambas
+instancias CouchDB. Para una computadora nueva primero ejecutar
+`python3 scripts/iniciar_local.py`, que prepara cuentas, bases e índices.
+La [guía de Docker](docs/DOCKER_FRONTEND.md) explica el orden, los puertos y
+cómo pasar del servidor Node anterior al contenedor sin conflictos.
+**Estado:** imagen construida por Rodrigo y frontend saludable en Docker. Se
+comprobó `/health` en 4174 y las pantallas de ambos idiomas con una API simulada.
+
+Las pantallas permiten elegir **Español / English** y **Claro / Oscuro** arriba a
+la derecha. La [guía de idiomas](docs/IDIOMAS.md) explica las traducciones,
+persistencia, conservación de formularios y PDF en el idioma elegido.
+
+Para desarrollar con Node directamente, con el backend encendido en 3010:
 
 ```bash
 cd frontend
@@ -16,10 +36,10 @@ npm ci
 npm run dev
 ```
 
-Abrir **http://127.0.0.1:4173**. La instalación de npm se realiza una vez y cuando
-cambien las dependencias. Para acceder se utiliza una cuenta de la aplicación;
-las credenciales iniciales son las de `API_BOOTSTRAP_USER` y
-`API_BOOTSTRAP_PASSWORD` del `.env` privado. No usar las credenciales de CouchDB.
+Este modo usa también el 4173: no ejecutar ambos servidores en el mismo puerto.
+Las cuentas de acceso son las de la aplicación. Las credenciales bootstrap del
+`.env` solo sirven para crear la primera cuenta; si cambiaste la contraseña,
+utiliza la actual. Las claves de CouchDB corresponden a otro servicio.
 
 Después del primer acceso, **Mi cuenta** permite elegir una contraseña personal.
 Los administradores crean y gestionan cuentas desde **Usuarios**. La contraseña
@@ -29,7 +49,7 @@ Consultar [la guía de cuentas personales](docs/USUARIOS.md).
 La [guía del frontend](docs/FRONTEND.md) explica los requisitos, comandos, pantallas,
 sesiones y pruebas en orden. El backend completó sus 33 pruebas, permisos,
 indisponibilidad remota, reinicios y respaldo/restauración; el frontend pasó
-14 pruebas del cliente, incluidas 4 del PDF y 3 de cuentas, y comprobaciones en navegador contra la API real.
+18 pruebas del cliente, incluidas 5 del PDF y 3 de cuentas, y comprobaciones en navegador contra la API real.
 
 También se comprobó paginación con 61 productos ficticios, recuperación de una
 edición con revisión antigua y una respuesta de búsqueda retrasada. Véase
@@ -91,7 +111,7 @@ ni expansiones. Arranca las dos instancias CouchDB, crea las bases internas y
 requiere la API. Configura replicación continua de local a remoto usando los
 nombres de servicio de Compose. No carga productos ni movimientos de ejemplo.
 
-Después construye y arranca la API y comprueba salud, login, perfil, listado de
+Después construye y arranca la API y el frontend y comprueba salud, login, perfil, listado de
 productos, listado de cotizaciones y logout. Una configuración de replicación
 existente diferente detiene la preparación sin sobrescribirla. Tampoco cambia
 contraseñas de cuentas existentes. La comprobación de login usa la contraseña
@@ -128,12 +148,12 @@ los pasos, los resultados ya comprobados y las verificaciones aún pendientes.
 ### Arranques posteriores
 
 ```bash
-docker compose up
+docker compose up -d --build
 ```
 
-Este comando enciende la API Rust y CouchDB local y remoto. La primera vez construye
-la imagen de la API. La terminal muestra sus registros;
-`Ctrl+C` los detiene. Para dejarlos en segundo plano usa `docker compose up -d`.
+Este comando construye lo que cambió y enciende frontend, API Rust y CouchDB local
+y remoto en segundo plano. Consultar los registros con `docker compose logs`;
+para apagarlos conservando sus datos usar `docker compose stop`.
 
 ```bash
 docker compose ps -a

@@ -1,7 +1,7 @@
 /* La preferencia se aplica al acceso y a todas las pantallas de operaciones. */
 :root{--theme-bg:#f4f4f6;--theme-surface:#fff;--theme-text:#4f435c;--theme-border:#ded9e5;color-scheme:light}
 .login-preferences{position:fixed;top:28px;right:32px;z-index:10}
-.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:92px;min-height:37px;padding:8px 12px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-surface);color:var(--theme-text);font-size:11px;font-weight:500;cursor:pointer}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;width:112px;min-width:112px;height:40px;min-height:40px;padding:0 10px;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface);color:var(--theme-text);font-size:14px;font-weight:500;cursor:pointer}
 .theme-toggle svg{width:16px;height:16px}
 .theme-toggle:hover{border-color:#ad92c9;background:#eee9f3}
 .theme-toggle:focus-visible{outline:2px solid #9a77ba;outline-offset:3px}
@@ -72,5 +72,14 @@ html[data-theme="dark"]{--theme-bg:#17151b;--theme-surface:#24202b;--theme-text:
 [data-theme="dark"] .pending p{color:#d0b68e}
 [data-theme="dark"] .pending .button{background:#443728;border-color:#7c6140;color:#f1d6a9}
 [data-theme="dark"] .skip-link{background:#30243b;color:#f0dfff}
-@media(max-width:800px){.login-preferences{top:27px;right:25px}.login-preferences .theme-toggle{min-width:37px;padding:9px}.login-preferences .theme-name{display:none}.topbar .theme-toggle{min-width:35px;padding:8px}.topbar .theme-name{display:none}.topbar-actions{gap:8px}}
+@media(max-width:800px){.login-preferences{top:27px;right:25px}.theme-toggle,.login-preferences .theme-toggle,.topbar .theme-toggle{width:92px;min-width:92px;padding:0 10px}.login-preferences .theme-name{display:none}.topbar .theme-name{display:none}.topbar-actions{gap:8px}}
 @media(max-width:380px){.login-preferences{right:20px}}
+
+/* Preferencias compartidas por el acceso y las pantallas de operación. */
+.login-preferences,.topbar-actions{display:flex;align-items:center;gap:10px}
+.language-control{display:inline-flex;margin:0;position:relative}
+.language-control select{font:inherit;font-size:14px;box-sizing:border-box;width:112px;min-width:112px;height:40px;padding:0 28px 0 12px;margin:0;border:1px solid #d8d5df;border-radius:10px;background:#fff;color:#403747;cursor:pointer}
+.language-control select:focus-visible{outline:3px solid #a891c9;outline-offset:3px}
+html[data-theme="dark"] .language-control select{background:#292530;border-color:#494151;color:#f1edf5}
+@media(max-width:800px){.language-control select{width:92px;min-width:92px;padding-left:8px;padding-right:22px}}
+@media(max-width:600px){.login-layout{padding-top:80px}.topbar{height:auto;min-height:58px;flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}.login-preferences{top:16px;right:16px;gap:8px}.topbar-actions{gap:6px}.language-control select{min-width:92px;padding-left:8px}}

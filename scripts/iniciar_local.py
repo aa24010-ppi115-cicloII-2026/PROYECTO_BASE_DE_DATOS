@@ -152,7 +152,7 @@ def main():
     elif any(existing.get(k) != v for k, v in replication.items()):
         raise RuntimeError("La replicación existente difiere; no se sobrescribió su configuración.")
     print("CouchDB preparado: cuenta de servicio, permisos, índices y replicación configurados.", flush=True)
-    compose("up", "-d", "--build", "api")
+    compose("up", "-d", "--build", "api", "frontend")
     api = "http://127.0.0.1:" + env.get("API_PORT", "3000")
     wait_ready(api, "/health")
     login_user, login_password = access_credentials(env, args.usuario, args.pedir_password)
@@ -167,6 +167,9 @@ def main():
     finally:
         request(api, "/api/auth/logout", method="POST", token=token, allowed=(200, 204))
     print(f"API verificada: {api}/health; login, perfil, catálogo, cotizaciones y logout correctos.")
+    web = "http://127.0.0.1:" + env.get("FRONTEND_PORT", "4173")
+    wait_ready(web, "/health")
+    print(f"Frontend disponible: {web}; conexión con la API verificada.")
     print("No se cargaron productos ni movimientos. Credenciales en .env (no se imprimen).")
     print("La replicación está configurada; falta verificar su convergencia con datos de prueba.")
 

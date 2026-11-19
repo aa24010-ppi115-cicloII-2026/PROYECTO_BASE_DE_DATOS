@@ -443,11 +443,16 @@ Desde la carpeta del proyecto:
 
 ```bash
 cd "/home/rodrigo/Documentos/Bases de datos/PROYECTO_BASE_DE_DATOS"
-docker compose up -d
+docker compose up -d --build
 docker compose ps
 ```
 
-`up -d` enciende los servicios en segundo plano; `ps` permite revisar su estado.
+`up -d --build` construye los cambios y enciende los servicios en segundo plano;
+`ps` permite revisar su estado. La configuración actual incluye también el frontend.
+Antes de migrar desde la web Node anterior, revisar el puerto y construir la imagen
+siguiendo [DOCKER_FRONTEND.md](DOCKER_FRONTEND.md); la imagen ya se construyó y se comprobó saludable en el puerto 4174, guardado
+en el `.env` privado. En una instalación nueva sigue siendo
+necesaria la preparación inicial del paso 5.
 Para detenerlos conservando los datos:
 
 ```bash
@@ -551,8 +556,11 @@ panel; la primera visita es clara y la elección se guarda en `localStorage`.
 La inicialización se ejecuta antes del CSS y los estilos se organizan en
 `frontend/src/themes.css`. El cambio no reconstruye los formularios ni borra lo
 escrito. Se comprobaron ambos temas, su persistencia y las vistas móviles, además
-de las pantallas y diálogos con la API real. El idioma permanece español; no se
-añadió un selector sin traducciones. Los detalles están en
+de las pantallas y diálogos con la API real. Después se incorporó el selector
+Español / English con traducciones completas de interfaz y PDF. Antes de
+compilar, sus textos se preparan en `frontend/src/translations.ts` y su
+comportamiento en `frontend/src/i18n.ts`; véase [IDIOMAS.md](IDIOMAS.md).
+Los detalles de la identidad visual están en
 [IDENTIDAD_VISUAL.md](IDENTIDAD_VISUAL.md).
 
 ## 15. Preparar las herramientas y compilar el frontend
@@ -581,7 +589,10 @@ código y copia HTML/CSS a `dist/`. La construcción pasó correctamente.
 
 ## 16. Encender y utilizar las pantallas
 
-Con el backend encendido, desde la carpeta `frontend`:
+La forma actual de arranque está en el paso 12: Docker incluye la web. El
+procedimiento anterior con Node se conserva como alternativa de desarrollo,
+usando un solo servidor en el puerto 4173. Con el backend encendido, desde
+la carpeta `frontend`:
 
 ```bash
 npm run dev
@@ -595,8 +606,9 @@ automáticamente al guardar archivos: reconstruir y recargar después de cambios
 Al aparecer `ERR_CONNECTION_REFUSED`, se comprobó que la API del 3010 seguía
 saludable y el frontend del 4173 estaba detenido. Se volvió a ejecutar
 `npm run dev`: la web respondió HTTP 200 y su ruta `/health` confirmó la conexión
-con CouchDB. El frontend necesita su propio proceso Node.js encendido; todavía
-no arranca mediante `docker compose up -d`.
+con CouchDB. En aquella versión el frontend necesitaba su propio proceso Node.js
+y aún no existía en Compose. La integración actual y su comprobación
+se detallan en [DOCKER_FRONTEND.md](DOCKER_FRONTEND.md).
 
 Iniciar sesión con una cuenta de la aplicación. La cuenta inicial utiliza
 `API_BOOTSTRAP_USER` y `API_BOOTSTRAP_PASSWORD` del `.env` privado, salvo que su
@@ -649,7 +661,8 @@ todavía todos los conflictos de revisión ni paginación con un catálogo grand
 La primera versión local del frontend está implementada y comprobada en los
 flujos anteriores. El PDF se incorpora después, en el paso 20, y las pantallas
 de cuentas y contraseñas en el paso 21.
-La API ya ofrece esas operaciones. El frontend todavía no está incorporado a Docker.
+La API ya ofrece esas operaciones. En ese corte el frontend aún no estaba incorporado a Docker; ahora existe
+la configuración descrita en el paso 24, construida y comprobada en 4174.
 
 El respaldo verificado anteriormente es anterior a los nuevos datos ficticios del
 frontend. La copia a otro dispositivo y la comparación académica con PostgreSQL
@@ -827,12 +840,162 @@ local; el push la envía a `cortez`. Las consultas posteriores comprueban que
 GitHub coincide con el identificador local y que no quedaron cambios pendientes.
 No se hace merge ni se publica en `main`; tampoco se despliega un servidor en internet.
 
-## Pendiente fuera de estos dos pasos: copia externa del respaldo
+## 24. Incorporar las pantallas a Docker
+
+**Orden del trabajo:** primero revisar puertos y el servidor existente; después
+preparar la imagen Node y su compilación; añadir el servicio frontend a Compose;
+ajustar el destino interno de la API y el control de salud; por último comprobar
+configuración, imagen y arranque. El procedimiento completo está en
+[DOCKER_FRONTEND.md](DOCKER_FRONTEND.md).
+
+Se añadieron `frontend/Dockerfile` y `.dockerignore`, el puerto configurable
+`FRONTEND_PORT` y la escucha interna `0.0.0.0`. La publicación del puerto sigue
+limitada a esta PC. El script inicial prepara CouchDB antes de encender la web.
+También se ajustó la restauración aislada para incluir únicamente los servicios
+con estado; el frontend no tiene un volumen que restaurar.
+
+**Comprobado:** configuración de Compose, tipos y construcción TypeScript,
+sintaxis de scripts Python y destinos admitidos del proxy. El primer intento de
+construcción desde el ejecutor quedó bloqueado por permisos sobre la carpeta de
+Docker Buildx. Rodrigo completó la construcción en su terminal mediante:
+
+```bash
+FRONTEND_PORT=4174 docker compose up -d --build
+```
+
+Después se verificaron los cuatro contenedores saludables y una solicitud real a
+`http://127.0.0.1:4174/health` devolvió `{"couchdb":"ok","status":"ok"}`.
+Se guardó `FRONTEND_PORT=4174` en `.env`, manteniendo credenciales y datos. En los
+arranques siguientes basta `docker compose up -d --build`, desde la raíz.
+La web Node anterior permanece en 4173; la web Docker se utiliza en **4174**.
+La publicación de este corte en `cortez` se documenta en el paso 26.
+
+## 25. Incorporar idiomas y comprobar formularios y PDF
+
+### 25.1. Preparar textos y proteger los datos originales
+
+Primero se prepararon las traducciones en `frontend/src/translations.ts` y su
+aplicación en `frontend/src/i18n.ts`. Los textos variables incluyen registros,
+cantidades y avisos de reintento. Se identificaron los datos que no deben
+traducirse: descripciones, códigos y nombres de usuario. Los valores enviados
+a la API conservan sus unidades, roles e importes originales.
+
+### 25.2. Integrar preferencias y ajustar sus tamaños
+
+El selector Español / English acompaña al tema en el acceso, panel y diálogos.
+Actualiza textos sin recargar ni reconstruir formularios. Conserva cantidades,
+contraseñas escritas, borradores, filtros, sesión y operaciones pendientes.
+La elección se guarda en el navegador y se recupera al volver a abrir la web.
+
+Se igualaron el ancho y la altura del selector de idioma y el botón de tema en
+`frontend/src/themes.css`: ambos miden **112 × 40 píxeles en escritorio** y
+**92 × 40 en móvil**. El acceso móvil reserva una fila superior para evitar
+que los controles se superpongan con la marca.
+
+### 25.3. Adaptar fechas y documentos PDF
+
+Las fechas cambian su presentación según el idioma, conservando su instante.
+Los PDF traducen etiquetas, unidades y condiciones manteniendo descripciones,
+códigos, importes, vigencia y responsables guardados. Las fechas impresas
+siguen usando la zona horaria de El Salvador.
+
+### 25.4. Compilar y comprobar antes de reconstruir la imagen
+
+Desde `frontend/` se ejecutaron las comprobaciones de tipos y la construcción.
+Pasaron las **18 pruebas del cliente**. Playwright comprobó seis grupos de
+pantallas en ambos idiomas, preferencias, errores, atributos accesibles,
+borradores, valores del JSON enviado y adaptación móvil.
+
+Las pruebas de idiomas usan una API simulada y no escriben en CouchDB; no
+sustituyen las pruebas anteriores contra la API real. El ajuste de tamaños
+se compiló y midió primero en el servidor Node del 4173 a 1366, 390 y 360
+píxeles, en español e inglés, sin superposición ni desbordamiento.
+
+### 25.5. Actualizar Docker y revisar lo que recibe el navegador
+
+Para incorporar cambios posteriores de estilos a la imagen, desde la raíz:
+
+```bash
+docker compose up -d --build frontend
+```
+
+El intento del asistente quedó bloqueado por el acceso al socket de Docker.
+En la revisión posterior se comprobó directamente que el CSS servido por
+`http://127.0.0.1:4174/assets/themes.css` ya coincide con el archivo local
+actualizado. Se midieron ambos controles en la web Docker a 1366, 390 y 360
+píxeles y en los dos idiomas: dimensiones iguales en los seis casos.
+Por tanto, **el ajuste de tamaños ya está aplicado y comprobado en Docker**.
+
+El estado saludable de los contenedores y la conexión real con CouchDB se
+comprobaron por separado en el paso 24. Los detalles de traducciones están
+en [IDIOMAS.md](IDIOMAS.md).
+
+## 26. Confirmar el acceso y guardar estos avances en GitHub
+
+### 26.1. Confirmar el uso de la cuenta real
+
+Rodrigo confirmó que ingresó con su cuenta en la aplicación Docker del 4174.
+Esta confirmación del usuario complementa la comprobación técnica de salud y
+las pruebas de idiomas con datos simulados. No se solicitó ni se registró su
+contraseña. No se atribuyen a esta confirmación operaciones de catálogo que
+el usuario no haya comunicado.
+
+### 26.2. Revisar los cambios y los archivos privados
+
+Antes del commit se revisan rama, diferencias y archivos seleccionados. El
+corte incluye Docker del frontend, idiomas, PDF traducido, controles de igual
+tamaño, scripts y documentación. `.env`, respaldos, informes, dependencias y
+archivos compilados permanecen excluidos de Git.
+
+```bash
+git status --short --branch
+git diff --check
+git add .env.example README.md compose.yaml frontend docs scripts/iniciar_local.py scripts/verificar_backend_local.py
+git diff --cached --stat
+git diff --cached --check
+```
+
+La rama de trabajo es `cortez`. La comprobación del contenido seleccionado se
+realiza después de añadir únicamente los archivos del avance.
+
+### 26.3. Crear el commit y publicar en la rama de Rodrigo
+
+```bash
+git commit -m "Integra frontend Docker e idiomas y unifica controles visuales"
+git push origin cortez
+```
+
+El commit guarda el avance local. El push lo publica en `cortez`; no se hace
+merge ni se publica en `main`. Estos comandos no despliegan la web en internet.
+
+### 26.4. Comprobar que GitHub coincide con el commit local
+
+```bash
+git rev-parse HEAD
+git ls-remote --heads origin cortez main
+git status --short --branch
+```
+
+El identificador de `cortez` en GitHub debe coincidir con `HEAD`, la rama `main`
+debe conservar su identificador anterior y el directorio de trabajo debe quedar
+limpio. La publicación solo se da por terminada tras comprobar estos resultados.
+
+## 27. Pendientes después de este corte
+
+1. **Actualizar y verificar el respaldo:** el respaldo anterior no incluye las
+   cuentas, contraseñas y datos cambiados después. El script de restauración
+   fue adaptado al nuevo frontend, pero aún no se repitió el ciclo completo
+   de respaldo/restauración con esa modificación.
+2. **Conservar una copia privada fuera de esta PC:** después de verificar el
+   respaldo actualizado, copiarlo a USB, disco externo u otro destino privado.
+
+No se añaden funcionalidades nuevas como requisitos para cerrar estas mejoras.
+
+## Pendiente: copia externa del respaldo
 
 El respaldo comprobado sigue en el mismo disco de la PC. Para protegerse de
 una falla del disco hace falta conservar una copia privada en otro dispositivo,
-como una memoria USB o un disco externo. Esta tarea no se realizó: el pedido
-actual abarca publicar los avances y ampliar las pruebas.
+como una memoria USB o un disco externo. Esta tarea todavía no se realizó.
 
 El respaldo conserva el estado de la fecha en que fue creado. Las cuentas,
 contraseñas y datos que cambiaron después no están en esa copia. Antes de hacer

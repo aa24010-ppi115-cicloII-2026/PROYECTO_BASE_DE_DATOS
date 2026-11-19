@@ -91,8 +91,10 @@ desbordamiento. La construcción y las 7 pruebas existentes del cliente pasaron.
 
 ![Acceso en tema oscuro](images/frontend-login-oscuro.png)
 
-El selector de idiomas todavía no está implementado. Se valoró como control
-adicional, condicionado a disponer de traducciones completas de las pantallas.
+El selector Español / English ya está integrado junto al control de tema y
+en los diálogos. Incluye traducciones de pantallas, avisos, validaciones y PDF,
+conservando los datos originales y los formularios. Los detalles y pruebas
+están en [IDIOMAS.md](IDIOMAS.md).
 
 Los estilos del acceso se reorganizaron en `frontend/src/login.css`, eliminando
 las reglas anteriores de esa pantalla del CSS general. La construcción copia
