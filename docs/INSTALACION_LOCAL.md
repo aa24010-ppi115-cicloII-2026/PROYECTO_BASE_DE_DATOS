@@ -1,6 +1,7 @@
 # Instalación y comprobación de la ferretería en la PC de Rodrigo
 
-Fecha del registro: 17 de noviembre de 2026.
+Registro iniciado el 17 de noviembre de 2026. Actualizado con Docker, idiomas,
+cuentas, PDF y el diseño aprobado en grafito, morado y amarillo industrial.
 
 **Resultado final de las comprobaciones del backend: correcto.** La ejecución
 `verificacion-20261117T212830Z-0e63c5` completó pruebas, permisos, desconexión,
@@ -10,6 +11,36 @@ Este documento sigue el orden en que se debe preparar y comprobar el proyecto.
 Cada paso explica qué hacemos, para qué sirve, cómo se realiza y qué resultado
 se verificó. Las correcciones se incluyen en el paso correspondiente.
 Los pasos pendientes están identificados; describirlos no significa haberlos ejecutado.
+
+## Cómo utilizar este documento
+
+Archivo principal: `docs/INSTALACION_LOCAL.md`, dentro de
+`/home/rodrigo/Documentos/Bases de datos/PROYECTO_BASE_DE_DATOS`.
+
+- **Computadora nueva:** seguir desde el paso 1; la preparación de CouchDB debe
+  hacerse antes del arranque habitual.
+- **Uso diario:** consultar el paso 12 para encender y detener Docker.
+- **Pantallas y diseño:** pasos 14–18; PDF en el 20, cuentas en el 21, pruebas
+  adicionales en el 22, Docker en el 24 e idiomas en el 25.
+- **Publicaciones y cambios recientes:** paso 26 para Docker/idiomas y paso 27
+  para el diseño en grafito y su publicación. Pendientes reales en el 28.
+
+| Referencia actual | Valor |
+|---|---|
+| Proyecto y rama de Rodrigo | Ferretería El Progreso, `cortez`. |
+| Web Docker en esta PC | `http://127.0.0.1:4174`. |
+| Vista Node del diseño nuevo | `http://127.0.0.1:4173`. |
+| API en esta PC | `http://127.0.0.1:3010`. |
+| Acceso | Cuenta personal de la aplicación; Rodrigo confirmó su ingreso. |
+| Apariencia de los archivos actuales | Grafito, gris, morado y acentos amarillos; claro/oscuro y español/inglés. |
+| Validación del cliente | 18 pruebas del cliente; seis grupos de pruebas de idiomas con API simulada. |
+| Respaldo | Copia anterior verificada; actualización y copia externa pendientes. |
+
+La revisión del CSS servido en 4174 confirmó que el contenedor aún conserva la
+paleta anterior. Para aplicar el diseño nuevo se reconstruye el frontend, como
+explica el paso 27. Publicar código en GitHub no reconstruye ese contenedor.
+Las secciones conservan los resultados de cada etapa: los errores y limitaciones
+de las primeras versiones se identifican como históricos, junto con su corrección.
 
 ## 1. Entender qué vamos a poner en funcionamiento
 
@@ -26,6 +57,7 @@ comenzar no incluía las pantallas; su incorporación se explica desde el paso 1
 | CouchDB local | Guarda productos, movimientos y cotizaciones como documentos JSON. |
 | CouchDB remoto simulado | Recibe una copia de los datos; también está en esta PC. |
 | API Rust | Recibe solicitudes, valida permisos y operaciones y trabaja con CouchDB. |
+| Frontend TypeScript y Node.js | Presenta las pantallas y conecta sus solicitudes con la API; también se ejecuta en Docker. |
 | Volúmenes Docker | Conservan la información cuando detenemos los contenedores. |
 
 Durante los pasos de preparación del backend no se instaló un frontend. Abrir
@@ -95,8 +127,8 @@ git branch -m cortez
 `1459af0145c26fae322b3289484914cbf004f25f`. Los cambios de preparación están en
 `cortez`, creada inicialmente como `preparacion-local` y renombrada después a
 petición de Rodrigo. El cambio de nombre se incluye en este paso para mantener
-las instrucciones de ramas juntas. Su guardado en Git se explica al cierre de este documento;
-no se ha realizado una publicación remota.
+las instrucciones de ramas juntas. En esa etapa todavía no se había publicado
+la rama; las publicaciones posteriores se registran en los pasos 13, 19, 23, 26 y 27.
 Esta secuencia registra la descarga realizada; no hay que repetirla en la carpeta existente.
 
 ## 4. Configurar credenciales y puerto antes del arranque
@@ -481,8 +513,9 @@ Las comprobaciones previstas del backend quedan completadas. Como cuidado del
 respaldo, queda copiarlo a otro dispositivo privado; esa copia externa no se ha hecho.
 El frontend se incorporó después de cerrar estas comprobaciones, como se explica
 desde el paso 14. La incorporación del PDF se explica en el paso 20.
-La API equivalente con PostgreSQL y las mediciones siguen pendientes si se mantiene
-ese alcance académico.
+La API equivalente con PostgreSQL y las mediciones proceden del alcance escrito
+original del repositorio; no se consideran una entrega obligatoria sin confirmar
+ese alcance con el docente.
 
 ### Guardar la preparación en Git local
 
@@ -512,11 +545,21 @@ continuación se registra en el paso 19.
 de construir los formularios. Se creó `frontend/` con TypeScript, HTML, CSS y un
 servidor Node.js que entrega la web y reenvía sus solicitudes al backend.
 
-La interfaz utiliza el puerto **4173** y la API mantiene el **3010**. El navegador
+La alternativa Node utiliza el **4173**, Docker en esta PC utiliza el **4174**
+y la API mantiene el **3010**. El navegador
 no recibe contraseñas de CouchDB. Las reglas y permisos siguen validándose en Rust.
 El código pertenece únicamente a este proyecto de ferretería y a la rama `cortez`.
 
 ### Preparar la identidad visual antes de compilar
+
+**Diseño vigente aprobado:** gris claro continuo y grafito para las superficies,
+morado para la marca y las acciones, y amarillo industrial en detalles pequeños.
+El acceso conserva su logo y herramientas; los textos tienen mayor tamaño y
+contraste. Claro/oscuro comparten esta identidad. Los dos controles de
+preferencias miden 112 × 40 píxeles en escritorio y 104 × 40 en móvil.
+El paso 27 explica la última revisión y contiene la publicación correspondiente.
+
+**Origen y revisiones anteriores del diseño:**
 
 Se creó un logo para Ferretería El Progreso: una tuerca hexagonal con martillo y
 escalones, en dorado sobre el verde de la interfaz. Se generó y refinó con la
@@ -531,7 +574,7 @@ Los detalles y prompts están en [IDENTIDAD_VISUAL.md](IDENTIDAD_VISUAL.md).
 Esta explicación se coloca aquí, antes de la compilación, aunque el símbolo se
 incorporó después de la primera versión de las pantallas.
 
-**Refinamiento visual solicitado por Rodrigo:** la versión actual sustituye el
+**Primera revisión morada solicitada por Rodrigo:** aquella versión sustituyó el
 verde por ciruela profundo, violeta y lavanda. El logo se presenta en blanco y
 el dibujo de tres cuadrados se reemplaza por una composición tridimensional de
 taladro, martillo, llave, cinta métrica y tuercas. La imagen generada se guarda en
@@ -581,7 +624,8 @@ npm ci
 npm run build
 ```
 
-`npm ci` instala TypeScript 6.0.3 según el archivo de dependencias fijadas. En esta
+`npm ci` instala las versiones fijadas de desarrollo: TypeScript 6.0.3 y
+Playwright 1.62.1. En el modo Docker se instalan dentro de la imagen. En esta
 sesión se utilizó su paquete oficial descargado a una caché temporal por las
 restricciones del ejecutor y se comprobó su integridad contra npm. La dependencia
 ya quedó instalada en esta PC. `npm run build` comprueba los tipos, compila el
@@ -653,8 +697,9 @@ de prueba. El acceso y catálogo se revisaron a 390 píxeles sin desbordamiento 
 documento; el cierre de sesión está disponible también en móvil. Se comprobó
 que el servidor web devuelve 404 al solicitar `/.env`.
 
-Los registros ficticios permanecen en la base. Estas comprobaciones no cubren
-todavía todos los conflictos de revisión ni paginación con un catálogo grande.
+Los registros ficticios permanecen en la base. En ese primer corte aún no se
+habían ampliado los conflictos de revisión ni la paginación con un catálogo
+grande; sus comprobaciones posteriores están documentadas en el paso 22.
 
 ## 18. Estado después de la primera interfaz
 
@@ -665,9 +710,9 @@ La API ya ofrece esas operaciones. En ese corte el frontend aún no estaba incor
 la configuración descrita en el paso 24, construida y comprobada en 4174.
 
 El respaldo verificado anteriormente es anterior a los nuevos datos ficticios del
-frontend. La copia a otro dispositivo y la comparación académica con PostgreSQL
-siguen pendientes. Los nuevos archivos se conservan en el directorio de trabajo
-de `cortez` y se guardan y publican siguiendo el paso 19.
+frontend. Su actualización y copia externa siguen pendientes. En aquel corte los
+archivos se conservaron primero en `cortez` y se publicaron siguiendo el paso 19.
+La comparación con PostgreSQL continúa sujeta a confirmar el alcance académico.
 
 ## 19. Guardar y publicar los avances del frontend en `cortez`
 
@@ -980,7 +1025,82 @@ El identificador de `cortez` en GitHub debe coincidir con `HEAD`, la rama `main`
 debe conservar su identificador anterior y el directorio de trabajo debe quedar
 limpio. La publicación solo se da por terminada tras comprobar estos resultados.
 
-## 27. Pendientes después de este corte
+## 27. Revisar la identidad visual con grafito y acentos industriales
+
+### 27.1. Definir los colores antes de modificar los estilos
+
+Rodrigo pidió probar una apariencia más vinculada con una ferretería. Se conservó
+el morado como identidad y se definieron grafito para la estructura, gris claro
+para los fondos y amarillo industrial para detalles. El amarillo no se utiliza
+como texto sobre blanco. El logo y la ilustración existentes se conservaron.
+
+### 27.2. Ajustar superficies y legibilidad
+
+Se reorganizó la paleta en `frontend/src/styles.css`, se revisó el acceso en
+`login.css` y se adaptó el modo oscuro en `themes.css`. El fondo del navegador
+también se actualizó en la inicialización del tema. Las etiquetas y ayudas
+recibieron mayor contraste; los campos de acceso pasaron a 16 píxeles, sus
+etiquetas a 14 y el botón principal a 15.
+
+Los dos controles de preferencias siguen midiendo lo mismo entre sí: 112 × 40
+píxeles en escritorio y 104 × 40 en móvil. El ancho móvil se amplió para mostrar
+el nombre del idioma completo. La barra lateral es grafito y su selección usa
+un pequeño acento amarillo; las acciones principales siguen siendo moradas.
+
+### 27.3. Compilar y revisar la propuesta
+
+Desde la raíz se ejecutó:
+
+```bash
+npm --prefix frontend run build
+```
+
+La compilación pasó. Playwright recorrió los seis grupos de pantallas con una
+API simulada, preservando formularios y valores enviados. También se inspeccionaron
+capturas del acceso y catálogo en claro/oscuro y del acceso a 390 píxeles, sin
+desbordamiento. Las capturas y la paleta están en
+[IDENTIDAD_VISUAL.md](IDENTIDAD_VISUAL.md).
+
+### 27.4. Ver la propuesta y actualizar Docker
+
+La propuesta nueva puede verse en **http://127.0.0.1:4173**, servida por Node.
+Para trasladarla a la web Docker del **4174**, desde la raíz se ejecuta:
+
+```bash
+docker compose up -d --build frontend
+```
+
+La revisión del archivo CSS servido por Docker confirmó que aún conserva los
+estilos anteriores; falta reconstruirlo para ver este diseño en 4174. El diseño
+nuevo sí está compilado y disponible en Node (4173). Los archivos que se publican
+en el paso siguiente permitirán a los compañeros construir la misma apariencia.
+
+### 27.5. Aprobar el diseño y publicarlo con la documentación completa
+
+Rodrigo aprobó la apariencia y pidió subirla. Antes de guardarla se revisó el
+documento completo: introducción, puertos, identidad antes de compilar, pruebas,
+publicación y pendientes. Se actualizaron las guías vinculadas y se conservaron
+las capturas nuevas de claro, oscuro y móvil.
+
+Desde la raíz, en `cortez`, se revisan y seleccionan únicamente el frontend, las
+guías y las capturas de este avance; después se ejecuta:
+
+```bash
+git diff --cached --check
+git commit -m "Refina identidad visual con grafito y acentos industriales"
+git push origin cortez
+git rev-parse HEAD
+git ls-remote --heads origin cortez main
+git status --short --branch
+```
+
+El commit incluye la documentación revisada. El push publica en `cortez`; la
+verificación compara el identificador local y remoto y comprueba que `main`
+conserva su versión. No se incluyen `.env`, credenciales, respaldos ni cachés.
+El resultado de publicación se confirma después de ejecutar las verificaciones,
+sin confundirlo con el despliegue Docker que aún requiere reconstrucción.
+
+## 28. Pendientes después de este corte
 
 1. **Actualizar y verificar el respaldo:** el respaldo anterior no incluye las
    cuentas, contraseñas y datos cambiados después. El script de restauración

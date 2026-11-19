@@ -24,6 +24,11 @@ cómo pasar del servidor Node anterior al contenedor sin conflictos.
 **Estado:** imagen construida por Rodrigo y frontend saludable en Docker. Se
 comprobó `/health` en 4174 y las pantallas de ambos idiomas con una API simulada.
 
+El diseño aprobado combina gris y grafito, acciones moradas y acentos amarillos,
+con textos más legibles. Las capturas están en
+[IDENTIDAD_VISUAL.md](docs/IDENTIDAD_VISUAL.md). Para aplicar cambios de estilos
+a un contenedor ya construido, ejecutar `docker compose up -d --build frontend`.
+
 Las pantallas permiten elegir **Español / English** y **Claro / Oscuro** arriba a
 la derecha. La [guía de idiomas](docs/IDIOMAS.md) explica las traducciones,
 persistencia, conservación de formularios y PDF en el idioma elegido.

@@ -20,7 +20,7 @@ El selector **Español / English** está arriba a la derecha junto al tema claro
 u oscuro, tanto en acceso como en el panel. También aparece en los diálogos,
 pues un diálogo abierto impide interactuar con la barra que queda detrás.
 Los controles de idioma y tema comparten ancho y altura: 112 × 40 píxeles
-en escritorio y 92 × 40 en móvil. En pantallas pequeñas el acceso reserva
+en escritorio y 104 × 40 en móvil, tras el refinamiento visual en grafito. En pantallas pequeñas el acceso reserva
 una fila superior para que ambos controles no se superpongan con la marca.
 
 La elección se guarda en `localStorage` con la clave `ferreteria.language`.

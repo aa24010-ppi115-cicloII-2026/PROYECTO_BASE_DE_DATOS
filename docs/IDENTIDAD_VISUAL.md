@@ -3,7 +3,8 @@
 ## 1. Definir el símbolo
 
 Se diseñó un emblema propio para la ferretería. La primera propuesta utilizó verde
-y dorado; Rodrigo pidió después una paleta morada. El acceso actual utiliza un fondo gris continuo y reserva el morado para los acentos.
+y dorado; Rodrigo pidió después una paleta morada. El diseño aprobado utiliza gris y grafito en las superficies, morado en acciones
+y pequeños acentos amarillos. La última sección detalla la paleta y sus capturas.
 La tuerca hexagonal representa los materiales; el martillo,
 el trabajo y las herramientas; los escalones, la idea de progreso.
 
@@ -19,10 +20,10 @@ El resultado final se copió al repositorio, conservando los originales de gener
 
 Archivo final: [`frontend/assets/logo-el-progreso-v1.png`](../frontend/assets/logo-el-progreso-v1.png).
 Es un PNG RGBA de 1254 × 1254 píxeles, con transparencia; no es un archivo vectorial.
-El PNG conserva el dorado original. La interfaz actual lo presenta en blanco
-mediante CSS sobre la paleta morada, sin modificar ni perder el archivo original.
+El PNG conserva el dorado original. La interfaz lo presenta morado en el acceso y blanco sobre grafito en la barra
+lateral, mediante CSS y sin modificar ni perder el archivo original.
 
-### Paleta y composición
+### Paleta y composición de la primera revisión morada
 
 | Tono | Uso |
 |---|---|
@@ -30,7 +31,7 @@ mediante CSS sobre la paleta morada, sin modificar ni perder el archivo original
 | Violeta `#7043A2` | Botones, acentos y profundidad. |
 | Lavanda `#CFB2FF` | Titular, reflejos y contraste con fondos oscuros. |
 
-El formulario se coloca en una tarjeta clara sobre un fondo lila suave. Los
+En aquella revisión el formulario se colocó en una tarjeta clara sobre lila suave. Los
 colores también se aplican al catálogo, inventario y cotizaciones, para mantener
 una identidad común después del acceso.
 
@@ -47,7 +48,7 @@ Prompt utilizado para la composición:
 Create a premium 3D editorial illustration for the login page of a modern hardware store, Ferretería El Progreso. Landscape 3:2 composition, no text, no logos, no letters. A beautifully art-directed compact sculptural arrangement of recognizable real hardware tools: cordless electric drill as hero, steel claw hammer, adjustable wrench, yellow-lilac measuring tape and several hexagonal nuts. Objects arranged dynamically over two refined geometric display plinths, slight isometric perspective, crisp realistic materials, brushed metal, matte polymer. Main palette deep aubergine purple #24103F, rich violet #7950D6, soft lavender #C4ACF3, with subtle ivory and silver highlights. The tools must be identifiable and elegant, not cartoon toys, no excessive clutter. Studio lighting with a lilac rim light and subtle natural contact shadows. Deep purple seamless background #24103F at all edges that blends into a purple website; keep the composition mostly in central 75% of the image with ample dark breathing room, tools fully in frame. High-end brand campaign visual, confident and polished, beautiful depth and strong silhouettes, not a stock hardware photo. No UI, no typography, no watermark.
 ```
 
-### Refinamiento actual: gris continuo y menos adornos
+### Refinamiento intermedio: gris continuo y menos adornos
 
 Se eliminó la división de fondos y se eligió un único gris `#F4F4F6`, texto
 oscuro y acentos morados discretos. El acceso usa una tarjeta blanca, bordes
@@ -143,3 +144,49 @@ La captura actualizada de acceso está en
 
 Para ver el cambio en una pestaña ya abierta, recargar la página. Si el navegador
 conserva el icono anterior de pestaña, realizar una recarga completa con `Ctrl+F5`.
+
+## Refinamiento visual: grafito, morado y amarillo industrial
+
+Esta propuesta conserva el logo y la ilustración de herramientas existentes.
+Primero se definieron las funciones de cada color; después se ajustaron las
+superficies claras y oscuras, la tipografía y los tamaños; finalmente se compiló
+y revisó el resultado en navegador. Rodrigo aprobó esta apariencia y solicitó
+su commit y push en `cortez`, incluyendo las capturas y la documentación revisada.
+El procedimiento de publicación está en el paso 27 de
+[INSTALACION_LOCAL.md](INSTALACION_LOCAL.md).
+
+| Color | Uso |
+|---|---|
+| Grafito `#252831` | Barra lateral y estructura del panel. |
+| Gris claro `#f3f4f6` | Fondo del acceso y del espacio de trabajo. |
+| Morado `#62388a` | Acciones principales e identidad de marca. |
+| Amarillo industrial `#e9b73e` | Línea de la tarjeta, marca de navegación y detalles decorativos. |
+| Grafito oscuro `#17191f` | Fondo del modo oscuro, con superficies y textos de mayor contraste. |
+
+El amarillo se usa en detalles, evitando texto amarillo sobre blanco. Los
+indicadores de conexión conservan su significado: verde disponible y rojo sin
+conexión. Los textos de apoyo se oscurecieron en el modo claro y se aclararon
+en el oscuro. Los campos de acceso utilizan 16 píxeles, sus etiquetas 14 y el
+botón principal 15. También se aumentó la lectura de tablas, filtros y ayudas.
+
+Idioma y tema siguen teniendo dimensiones iguales: 112 × 40 píxeles en escritorio
+y 104 × 40 en móvil. El ancho móvil se amplió para que el nombre del idioma
+quede visible. No se cambiaron las traducciones, los datos ni las operaciones.
+
+Se comprobó la construcción y se recorrieron de nuevo los seis grupos de
+pantallas con Playwright y una API simulada, sin escribir en CouchDB. Se revisaron
+acceso claro/oscuro, panel y móvil. La propuesta está disponible en el servidor
+Node del **4173**. Para llevarla al contenedor del 4174 hay que reconstruirlo:
+
+```bash
+docker compose up -d --build frontend
+```
+
+La imagen Docker de esta propuesta todavía no se reconstruyó desde el ejecutor.
+Las capturas corresponden a los archivos nuevos servidos por Node.
+
+![Acceso claro con gris, morado y amarillo](images/frontend-grafito-claro.png)
+
+![Acceso oscuro con superficies grafito](images/frontend-grafito-oscuro.png)
+
+![Acceso móvil con textos más legibles](images/frontend-grafito-movil.png)

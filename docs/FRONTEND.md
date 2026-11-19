@@ -25,6 +25,10 @@ el funcionamiento de CouchDB o los contenedores del backend.
 
 La marca utiliza un emblema de tuerca, martillo y escalones, presentado en morado sobre gris claro en el acceso y en blanco en la navegación oscura del panel. El acceso incorpora una ilustración
 tridimensional de herramientas con fondo transparente en lugar de los cuadrados iniciales. La pantalla de acceso tiene un fondo gris continuo, sin división central; sus estilos están en `frontend/src/login.css`.
+El diseño aprobado combina estructura grafito, acciones moradas y
+acentos amarillos, con textos más legibles. Se puede revisar en el 4173; su
+actualización en Docker requiere reconstruir la imagen. El procedimiento y
+las capturas están en [IDENTIDAD_VISUAL.md](IDENTIDAD_VISUAL.md).
 El logo se encuentra en `frontend/assets/logo-el-progreso-v1.png` y aparece
 en el acceso, la barra lateral y el icono de pestaña. El
 [registro de identidad visual](IDENTIDAD_VISUAL.md) explica su diseño, generación
