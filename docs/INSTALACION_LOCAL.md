@@ -14,8 +14,8 @@ Los pasos pendientes están identificados; describirlos no significa haberlos ej
 ## 1. Entender qué vamos a poner en funcionamiento
 
 El objetivo inicial es ejecutar y comprobar el backend de Ferretería El Progreso.
-El backend es el programa que aplica las reglas y guarda la información; todavía
-no incluye las pantallas para el usuario.
+El backend es el programa que aplica las reglas y guarda la información. Al
+comenzar no incluía las pantallas; su incorporación se explica desde el paso 14.
 
 | Parte | Para qué sirve |
 |---|---|
@@ -28,8 +28,9 @@ no incluye las pantallas para el usuario.
 | API Rust | Recibe solicitudes, valida permisos y operaciones y trabaja con CouchDB. |
 | Volúmenes Docker | Conservan la información cuando detenemos los contenedores. |
 
-No se instaló un frontend durante esta preparación. Abrir la dirección de la API
-muestra JSON, un formato de datos, en lugar de formularios o botones.
+Durante los pasos de preparación del backend no se instaló un frontend. Abrir
+la dirección de la API muestra JSON, un formato de datos, en lugar de formularios
+o botones. Las nuevas pantallas se abren en otra dirección, indicada en el paso 16.
 
 ## 2. Revisar las herramientas antes de comenzar
 
@@ -473,7 +474,8 @@ y los datos persistidos. No es un comando de apagado habitual.
 
 Las comprobaciones previstas del backend quedan completadas. Como cuidado del
 respaldo, queda copiarlo a otro dispositivo privado; esa copia externa no se ha hecho.
-El frontend y el PDF todavía no están desarrollados.
+El frontend se incorporó después de cerrar estas comprobaciones, como se explica
+desde el paso 14. El PDF sigue pendiente.
 La API equivalente con PostgreSQL y las mediciones siguen pendientes si se mantiene
 ese alcance académico.
 
@@ -493,3 +495,192 @@ en el historial de la rama local, cuyo nombre actual es `cortez`. El commit de l
 avances es `070adf3`; cambiar el nombre de la rama lo conserva. No envía archivos a GitHub.
 Las credenciales de `.env` y la carpeta `backups/` quedan fuera del commit.
 La copia del respaldo a otro dispositivo no forma parte de este paso.
+
+Posteriormente se publicó `cortez` en GitHub con `git push -u origin cortez` y se
+verificó que el commit remoto coincidía con `b52b2fd`. Esa primera publicación
+incluía la preparación del backend. La publicación del frontend descrito a
+continuación se registra en el paso 19.
+
+## 14. Definir las pantallas y su conexión con la API
+
+**Qué hicimos y para qué:** revisar las rutas, datos y roles ya existentes antes
+de construir los formularios. Se creó `frontend/` con TypeScript, HTML, CSS y un
+servidor Node.js que entrega la web y reenvía sus solicitudes al backend.
+
+La interfaz utiliza el puerto **4173** y la API mantiene el **3010**. El navegador
+no recibe contraseñas de CouchDB. Las reglas y permisos siguen validándose en Rust.
+El código pertenece únicamente a este proyecto de ferretería y a la rama `cortez`.
+
+### Preparar la identidad visual antes de compilar
+
+Se creó un logo para Ferretería El Progreso: una tuerca hexagonal con martillo y
+escalones, en dorado sobre el verde de la interfaz. Se generó y refinó con la
+herramienta integrada de imágenes y se guardó en
+`frontend/assets/logo-el-progreso-v1.png`, con fondo transparente.
+
+La marca compartida del acceso y de la barra lateral utiliza esa imagen junto al
+nombre escrito en HTML; también se utiliza como icono de la pestaña. El proceso
+de construcción copia el archivo a `dist/assets/` y el servidor lo entrega como
+PNG. Se verificó su carga con HTTP 200 y se inspeccionó visualmente en el navegador.
+Los detalles y prompts están en [IDENTIDAD_VISUAL.md](IDENTIDAD_VISUAL.md).
+Esta explicación se coloca aquí, antes de la compilación, aunque el símbolo se
+incorporó después de la primera versión de las pantallas.
+
+**Refinamiento visual solicitado por Rodrigo:** la versión actual sustituye el
+verde por ciruela profundo, violeta y lavanda. El logo se presenta en blanco y
+el dibujo de tres cuadrados se reemplaza por una composición tridimensional de
+taladro, martillo, llave, cinta métrica y tuercas. La imagen generada se guarda en
+`frontend/assets/herramientas-morado-v1.png`. La tarjeta de acceso, los botones y
+el panel interior comparten la nueva paleta. Se reconstruyó la web y se comprobó
+el acceso y catálogo con la API real, además de ambas vistas a 390 píxeles sin
+desbordamiento. Las capturas de la guía se actualizaron. Los pasos funcionales y
+los puertos permanecen iguales.
+
+**Refinamiento posterior del acceso:** se eliminó la división morado/lila y se
+utilizó un único fondo gris claro, con textos oscuros, tarjeta blanca y morado
+solo en acentos. Se retiró el fondo de la ilustración mediante la herramienta
+de imágenes para integrarla en el gris. El archivo es
+`frontend/assets/herramientas-recorte-v1.png`. Los estilos del acceso se
+reorganizaron en `frontend/src/login.css` y se eliminaron sus versiones previas
+del CSS general. Se comprobó la construcción y las vistas de escritorio y
+móvil de 390 píxeles, sin desbordamiento, y se actualizaron las capturas.
+
+**Preferencias visuales, incorporadas el 18 de noviembre:** se añadieron temas
+claro y oscuro. El botón está arriba a la derecha, tanto en acceso como en el
+panel; la primera visita es clara y la elección se guarda en `localStorage`.
+La inicialización se ejecuta antes del CSS y los estilos se organizan en
+`frontend/src/themes.css`. El cambio no reconstruye los formularios ni borra lo
+escrito. Se comprobaron ambos temas, su persistencia y las vistas móviles, además
+de las pantallas y diálogos con la API real. El idioma permanece español; no se
+añadió un selector sin traducciones. Los detalles están en
+[IDENTIDAD_VISUAL.md](IDENTIDAD_VISUAL.md).
+
+## 15. Preparar las herramientas y compilar el frontend
+
+**Qué hicimos y para qué:** comprobar Node.js y npm e instalar el compilador de
+TypeScript antes de generar los archivos que usará el navegador.
+
+```bash
+node --version
+npm --version
+```
+
+Se verificaron Node.js 24.21.0 y npm 11.19.0. Para una instalación habitual:
+
+```bash
+cd "/home/rodrigo/Documentos/Bases de datos/PROYECTO_BASE_DE_DATOS/frontend"
+npm ci
+npm run build
+```
+
+`npm ci` instala TypeScript 6.0.3 según el archivo de dependencias fijadas. En esta
+sesión se utilizó su paquete oficial descargado a una caché temporal por las
+restricciones del ejecutor y se comprobó su integridad contra npm. La dependencia
+ya quedó instalada en esta PC. `npm run build` comprueba los tipos, compila el
+código y copia HTML/CSS a `dist/`. La construcción pasó correctamente.
+
+## 16. Encender y utilizar las pantallas
+
+Con el backend encendido, desde la carpeta `frontend`:
+
+```bash
+npm run dev
+```
+
+Este comando compila y deja el servidor web ejecutándose. Abrir
+**http://127.0.0.1:4173**. Para detener solo el frontend, pulsar `Ctrl+C` en esa
+terminal. Los contenedores del backend seguirán encendidos. La web no recompila
+automáticamente al guardar archivos: reconstruir y recargar después de cambios.
+
+Al aparecer `ERR_CONNECTION_REFUSED`, se comprobó que la API del 3010 seguía
+saludable y el frontend del 4173 estaba detenido. Se volvió a ejecutar
+`npm run dev`: la web respondió HTTP 200 y su ruta `/health` confirmó la conexión
+con CouchDB. El frontend necesita su propio proceso Node.js encendido; todavía
+no arranca mediante `docker compose up -d`.
+
+Iniciar sesión con una cuenta de la aplicación. La cuenta inicial utiliza
+`API_BOOTSTRAP_USER` y `API_BOOTSTRAP_PASSWORD` del `.env` privado, salvo que su
+contraseña ya se haya cambiado. Las contraseñas de CouchDB son cuentas distintas.
+El token se mantiene en memoria: recargar requiere iniciar sesión otra vez.
+
+| Pantalla | Qué permite hacer |
+|---|---|
+| Productos | Buscar, filtrar activos/inactivos, recorrer páginas y, como administrador, crear y editar productos. |
+| Inventario | Consultar saldo e historial por código; registrar movimientos según el rol. |
+| Cotizaciones | Preparar líneas, elegir vigencia, emitir y consultar los precios guardados. |
+
+La guía [FRONTEND.md](FRONTEND.md) desarrolla cada paso e incluye capturas de las
+pantallas. Si se pierde una respuesta de movimiento o cotización, se conserva
+su UUID y contenido en la misma pestaña; el botón **Confirmar operación** permite
+reintentar sin duplicados. No se guardan contraseñas ni tokens en ese almacenamiento.
+
+## 17. Comprobar el frontend contra el backend real
+
+**Qué hicimos y para qué:** separar las pruebas del código del cliente de las
+operaciones reales desde el navegador.
+
+```bash
+cd "/home/rodrigo/Documentos/Bases de datos/PROYECTO_BASE_DE_DATOS/frontend"
+npm test
+```
+
+Pasaron **7 pruebas** de conversiones, límites, redondeo, escape de contenido y
+manejo HTTP de sesión, permisos y respuestas inciertas. También pasaron la
+comprobación de tipos y la construcción.
+
+En navegador se comprobó login y catálogo, se creó el producto ficticio
+`UI-PC-20261117`, se registró una entrada de 10 y una venta de 3 y se emitió una
+cotización de 2 unidades por $0.50. Se interrumpió deliberadamente la respuesta
+de la venta después de persistirla: el reintento conservó el mismo UUID y no la
+duplicó. Se comprobó además una cotización incierta de $0.25 después de recargar
+e iniciar sesión de nuevo: se recuperó el pendiente y se confirmó sin duplicados.
+
+Se probaron cuentas reales de vendedor y lectura: los controles correspondieron
+a sus roles. Las dos cuentas ficticias se desactivaron y se cerraron las sesiones
+de prueba. El acceso y catálogo se revisaron a 390 píxeles sin desbordamiento del
+documento; el cierre de sesión está disponible también en móvil. Se comprobó
+que el servidor web devuelve 404 al solicitar `/.env`.
+
+Los registros ficticios permanecen en la base. Estas comprobaciones no cubren
+todavía todos los conflictos de revisión ni paginación con un catálogo grande.
+
+## 18. Estado después de la primera interfaz
+
+La primera versión local del frontend está implementada y comprobada en los
+flujos anteriores. Sigue pendiente generar el PDF y, si se incluye en la siguiente
+etapa, añadir las pantallas de administración de cuentas y cambio de contraseña.
+La API ya ofrece esas operaciones. El frontend todavía no está incorporado a Docker.
+
+El respaldo verificado anteriormente es anterior a los nuevos datos ficticios del
+frontend. La copia a otro dispositivo y la comparación académica con PostgreSQL
+siguen pendientes. Los nuevos archivos se conservan en el directorio de trabajo
+de `cortez` y se guardan y publican siguiendo el paso 19.
+
+## 19. Guardar y publicar los avances del frontend en `cortez`
+
+**Qué hacemos y para qué:** conservar las pantallas, imágenes, temas y documentos
+en el historial de la rama de Rodrigo y compartir esa misma versión en GitHub.
+Publicar el código no despliega el servidor web: el arranque local sigue siendo
+el indicado en el paso 16.
+
+Antes del commit se revisan los archivos y se comprueba que `.env`, `backups/`,
+`frontend/node_modules/` y `frontend/dist/` estén excluidos. También se comprueban
+los tipos TypeScript y las pruebas del cliente sobre la construcción existente.
+
+Desde la carpeta principal del repositorio:
+
+```bash
+git add .gitignore README.md docs/API.md docs/ESTADO_PROYECTO.md docs/INSTALACION_LOCAL.md docs/FRONTEND.md docs/IDENTIDAD_VISUAL.md docs/images frontend
+git diff --cached --check
+git commit -m "Implementa frontend de ferreteria con temas claro y oscuro"
+git push origin cortez
+git ls-remote --heads origin cortez
+git rev-parse HEAD
+git status --short --branch
+```
+
+`git add` selecciona el código y la documentación respetando las exclusiones.
+`git diff --cached --check` comprueba espacios y errores de formato del cambio.
+`git commit` guarda la versión local. `git push origin cortez` la envía únicamente
+a esa rama. Las dos consultas siguientes permiten comparar el identificador
+remoto con el local; `git status` confirma la sincronización y si quedaron cambios.

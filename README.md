@@ -3,7 +3,28 @@
 Proyecto académico de inventario y cotizaciones de la UES.
 La base principal es CouchDB. La API Rust permite gestionar productos y movimientos,
 consultar existencias e historial, detectar stock mínimo y emitir cotizaciones con
-precios conservados. La interfaz TypeScript sigue pendiente.
+precios conservados. La primera interfaz TypeScript permite iniciar sesión y
+gestionar productos, inventario y cotizaciones. El PDF sigue pendiente.
+
+## Abrir las pantallas — avance del 17 de noviembre de 2026
+
+Con el backend encendido en el puerto 3010 y Node.js 24 disponible:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Abrir **http://127.0.0.1:4173**. La instalación de npm se realiza una vez y cuando
+cambien las dependencias. Para acceder se utiliza una cuenta de la aplicación;
+las credenciales iniciales son las de `API_BOOTSTRAP_USER` y
+`API_BOOTSTRAP_PASSWORD` del `.env` privado. No usar las credenciales de CouchDB.
+
+La [guía del frontend](docs/FRONTEND.md) explica los requisitos, comandos, pantallas,
+sesiones y pruebas en orden. El backend completó sus 33 pruebas, permisos,
+indisponibilidad remota, reinicios y respaldo/restauración; el frontend pasó
+7 pruebas del cliente y comprobaciones en navegador contra la API real.
 
 ## Punto de avance — 26 de octubre de 2026
 
@@ -29,7 +50,8 @@ Pasaron 33 pruebas Rust, formato y Clippy. También comprobé el login, permisos
 consultas y cierre de sesión por HTTP. Los datos originales siguen intactos: cuatro
 productos, tres movimientos, una cotización y las mismas 95 bolsas de cemento.
 
-**El paso 3 queda completado.** Sigue el paso 4: interfaz TypeScript y generación de PDF.
+**El paso 3 quedó completado en este corte.** La primera interfaz TypeScript se
+añadió el 17 de noviembre; la generación de PDF continúa pendiente.
 
 Para iniciar sesión como administrador usa el usuario `admin` y la contraseña de
 `API_BOOTSTRAP_PASSWORD` en `.env`. Cambia la contraseña desde `/api/auth/password`
@@ -148,7 +170,7 @@ persistente de replicación; no compartas su contenido, porque incluye credencia
 
 El [modelo de datos](docs/MODELO_DATOS.md) explica los campos y las reglas.
 La API ya valida productos, inventario y cotizaciones, y aplica los roles por cuenta.
-La interfaz sigue pendiente.
+La primera interfaz está en `frontend/`; véase [su guía](docs/FRONTEND.md).
 
 ## Archivos del proyecto
 
@@ -219,6 +241,7 @@ Las 33 pruebas Rust (15 unitarias y 18 de integración) cubren catálogo, permis
 validaciones, doble salida simultánea, diez reintentos sin duplicados, pérdida de
 respuesta, cancelación, recuperación al reiniciar, historial paginado, conflictos,
 fracciones y fallos del diario. Usan un servidor temporal de prueba y no modifican
-tus bases. Las pruebas de desconexión remota de la aplicación siguen pendientes.
+tus bases. La indisponibilidad del servicio remoto, su reconexión y los reinicios
+se comprobaron el 17 de noviembre; véase [el registro local](docs/INSTALACION_LOCAL.md).
 Las pruebas de cotizaciones cubren redondeo, límites, permisos, conservación de
 precios, reintentos y paginación.

@@ -2,7 +2,9 @@
 
 La API en Rust permite gestionar productos, inventario, cotizaciones y cuentas
 individuales. Se construyó con Axum y se comunica con CouchDB mediante Reqwest.
-La interfaz TypeScript y el PDF siguen pendientes.
+La primera interfaz TypeScript está en `frontend/`; consultar [su guía](FRONTEND.md).
+El PDF sigue pendiente. En la PC de Rodrigo la API utiliza el puerto 3010; los
+ejemplos siguientes conservan el puerto predeterminado 3000, configurable con `API_PORT`.
 
 ## Encender
 
@@ -87,15 +89,15 @@ sesión.
 | `POST /api/usuarios` | Crear una cuenta | Administrador |
 | `PUT /api/usuarios/{usuario}` | Cambiar rol, estado o contraseña | Administrador |
 | `POST /api/productos` | Registrar un producto | Administrador |
-| `GET /api/productos/{codigo}` | Consultar por código | Administrador o lectura |
-| `GET /api/productos` | Listar/buscar, con paginación | Administrador o lectura |
+| `GET /api/productos/{codigo}` | Consultar por código | Todos los roles autenticados |
+| `GET /api/productos` | Listar/buscar, con paginación | Todos los roles autenticados |
 | `POST /api/movimientos` | Registrar entrada o salida | Administrador; vendedor solo venta |
-| `GET /api/movimientos/{operacion_id}` | Consultar una operación por UUID | Administrador o lectura |
-| `GET /api/productos/{codigo}/existencias` | Saldo y alerta de stock mínimo | Administrador o lectura |
-| `GET /api/productos/{codigo}/movimientos` | Historial paginado | Administrador o lectura |
+| `GET /api/movimientos/{operacion_id}` | Consultar una operación por UUID | Todos los roles autenticados |
+| `GET /api/productos/{codigo}/existencias` | Saldo y alerta de stock mínimo | Todos los roles autenticados |
+| `GET /api/productos/{codigo}/movimientos` | Historial paginado | Todos los roles autenticados |
 | `POST /api/cotizaciones` | Emitir una cotización | Administrador o vendedor |
-| `GET /api/cotizaciones/{operacion_id}` | Consultar una cotización por UUID | Administrador o lectura |
-| `GET /api/cotizaciones` | Listar cotizaciones por fecha, con paginación | Administrador o lectura |
+| `GET /api/cotizaciones/{operacion_id}` | Consultar una cotización por UUID | Todos los roles autenticados |
+| `GET /api/cotizaciones` | Listar cotizaciones por fecha, con paginación | Todos los roles autenticados |
 
 ### Comprobar funcionamiento
 

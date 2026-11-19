@@ -2,6 +2,13 @@
 
 **Proyecto:** Ferretería El Progreso
 **Corte de este resumen:** 26 de octubre de 2026
+
+**Actualización posterior:** este documento conserva el corte académico de octubre.
+El 17 de noviembre se completaron las comprobaciones del backend en la PC de
+Rodrigo y se añadió una primera interfaz TypeScript. Consultar
+[el registro local](INSTALACION_LOCAL.md) y [la guía del frontend](FRONTEND.md)
+para los resultados actuales de implementación. El PDF y el experimento
+comparativo siguen pendientes.
 **Propósito:** poner al equipo en contexto sobre la propuesta académica, el backend actual, la infraestructura y el trabajo pendiente.
 
 ## 1. Resumen ejecutivo
