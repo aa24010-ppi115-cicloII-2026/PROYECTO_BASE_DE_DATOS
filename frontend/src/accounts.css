@@ -1,0 +1,17 @@
+/* Cuentas personales: se respetan las superficies y los contrastes de cada tema. */
+.account-grid{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,1.7fr);gap:24px;align-items:start;max-width:1050px}
+.account-profile{padding:30px}
+.account-avatar{width:58px;height:58px;background:#e9dcf4;color:#73518f;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;margin-bottom:22px}
+.account-profile h2{overflow-wrap:anywhere;margin-bottom:12px}
+.account-profile>.muted{margin-top:23px;font-size:12px}
+.account-profile dl{border-top:1px solid var(--line);padding-top:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:15px;font-size:12px}
+.account-profile dt{color:var(--muted)}
+.account-profile dd{text-align:right;margin:0;overflow-wrap:anywhere}
+.account-form{display:flex;flex-direction:column;gap:20px;padding:0 24px 26px}
+.account-form label{font-size:12px}
+.account-form>.button{align-self:flex-start}
+.account-hint{font-size:11px;margin:0}
+.users-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+[data-theme="dark"] .account-avatar{background:#3d2b4c;color:#d7bbea}
+@media(max-width:900px){.account-grid{grid-template-columns:1fr}.account-profile dl{max-width:400px}}
+@media(max-width:800px){.sidebar nav{flex-wrap:wrap}.nav-link{flex:1 1 calc(33.333% - 6px)}.account-profile{padding:24px}.account-form{padding:0 20px 24px}.users-tools{width:100%;justify-content:space-between}.users-tools .filter-label{width:auto}.account-form>.button{width:100%}}

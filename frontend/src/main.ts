@@ -1,3 +1,5 @@
+import { Accounts } from './accounts.js';
+import { downloadQuotePdf } from './quote-pdf.js';
 import { currentTheme, toggleTheme } from './theme.js';
 import { Api, ApiError } from './api.js';
 import { escape as e, money, quantity, date, decimal, units, subtotal } from './domain.js';
@@ -5,7 +7,7 @@ import type { User, Session, Product, Stock, Movement, Quote } from './domain.js
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
 const api = new Api();
-type Page = 'productos' | 'inventario' | 'cotizaciones';
+type Page = 'productos' | 'inventario' | 'cotizaciones' | 'usuarios' | 'cuenta';
 type Pending = { owner: string; path: '/api/movimientos' | '/api/cotizaciones'; body: Record<string, unknown> };
 let user: User | null = null;
 let page: Page = 'productos';
@@ -14,6 +16,7 @@ let stock: Stock | null = null;
 let pending: Pending | null = null;
 let catalog: Product[] = [];
 let quoteList: Quote[] = [];
+let displayedQuote: Quote | null = null;
 let history: Movement[] = [];
 let search = '';
 let active = true;
@@ -29,7 +32,11 @@ let noticeText = '';
 let noticeError = false;
 let online = false;
 
+const accounts = new Accounts(api, { user: () => user, notice, endSession, dialog: openDialog });
+
 const icons: Record<string, string> = {
+  users: '<circle cx="8" cy="8" r="3"/><path d="M2 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m1 4a5 5 0 0 1 5 5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   box: '<path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z"/><path d="m3 8 9 5 9-5M12 13v8M7.5 5.5l9 5"/>',
   file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
@@ -76,10 +83,12 @@ function render() {
     root.innerHTML = `<main class="login-layout"><div class="login-preferences">${themeButton()}</div><section class="login-story" aria-label="Ferretería El Progreso"><a class="brand" href="/">${brand()}</a><div class="story-body"><span class="eyebrow light">GESTIÓN PARA TU FERRETERÍA</span><h1>Grandes proyectos.<br><em>Empiezan aquí.</em></h1><p>Productos, inventario y cotizaciones.<br>Todo lo que necesitas, en un solo lugar.</p><figure class="hardware-scene"><img src="/assets/herramientas-recorte-v1.png" width="1536" height="1024" alt="Composición de herramientas de ferretería: taladro, martillo, llave y cinta métrica"><figcaption><span>PRECISIÓN EN CADA DETALLE</span><span>EL PROGRESO</span></figcaption></figure></div><div class="story-foot"><span>Hecho para quienes construyen.</span><span>CATÁLOGO / INVENTARIO / COTIZACIONES</span></div></section><section class="login-side"><div class="login-card"><span class="eyebrow">BIENVENIDO DE NUEVO</span><h2>Empecemos el día.</h2><p class="muted">Inicia sesión con tu cuenta de la ferretería.</p><div id="notice" role="alert" hidden></div><form id="login-form"><label>Usuario<input name="usuario" autocomplete="username" required maxlength="32" placeholder="Tu usuario" autofocus></label><div class="password-group"><label for="password">Contraseña</label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Tu contraseña"><button type="button" data-action="password" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button></div></div><button class="button primary wide" type="submit">Iniciar sesión ${icon('arrow')}</button></form><div class="login-note"><span class="status-dot ${online ? '' : 'offline'}"></span>${online ? 'API local disponible' : 'Comprobando conexión con la API…'}</div></div><p class="login-footer">Ferretería El Progreso · Gestión de operaciones</p></section></main>`;
   } else {
     const nav = (id: Page, title: string, glyph: string) => `<button class="nav-link ${page === id ? 'selected' : ''}" data-page="${id}" ${page === id ? 'aria-current="page"' : ''}>${icon(glyph)}${title}${page === id ? '<span class="nav-dot"></span>' : ''}</button>`;
-    root.innerHTML = `<a class="skip-link" href="#content">Ir al contenido</a><div class="app-layout"><aside class="sidebar"><a class="brand" href="/">${brand()}</a><span class="nav-label">ESPACIO DE TRABAJO</span><nav aria-label="Principal">${nav('productos', 'Productos', 'grid')}${nav('inventario', 'Inventario', 'box')}${nav('cotizaciones', 'Cotizaciones', 'file')}</nav><div class="sidebar-bottom"><div class="connection"><span class="status-dot ${online ? '' : 'offline'}"></span>Operación local</div><p>Un buen trabajo empieza<br>con todo en su lugar.</p><span class="sidebar-rule"></span><div class="user-row"><span class="avatar">${e(user.usuario.slice(0, 2).toUpperCase())}</span><div><strong>${e(user.usuario)}</strong><small>${e(user.rol)}</small></div><button class="icon-button" data-action="logout" aria-label="Cerrar sesión" title="Cerrar sesión">${icon('logout')}</button></div></div></aside><div class="workspace"><header class="topbar"><span>FERRETERÍA EL PROGRESO <span class="slash">/</span> <strong>Operaciones</strong></span><div class="topbar-actions">${themeButton()}<span class="top-tag">${e(user.rol)}</span><button class="icon-button mobile-logout" data-action="logout" aria-label="Cerrar sesión">${icon('logout')}</button></div></header><main id="content" tabindex="-1"><div id="notice" role="alert" hidden></div><div id="pending-area">${pendingMarkup()}</div><div id="page-content"></div><footer class="workspace-footer"><span>El Progreso · Tu trabajo, en orden.</span><span>Precios en USD</span></footer></main></div></div><dialog id="dialog"></dialog>`;
+    root.innerHTML = `<a class="skip-link" href="#content">Ir al contenido</a><div class="app-layout"><aside class="sidebar"><a class="brand" href="/">${brand()}</a><span class="nav-label">ESPACIO DE TRABAJO</span><nav aria-label="Principal">${nav('productos', 'Productos', 'grid')}${nav('inventario', 'Inventario', 'box')}${nav('cotizaciones', 'Cotizaciones', 'file')}${admin() ? nav('usuarios', 'Usuarios', 'users') : ''}${nav('cuenta', 'Mi cuenta', 'user')}</nav><div class="sidebar-bottom"><div class="connection"><span class="status-dot ${online ? '' : 'offline'}"></span>Operación local</div><p>Un buen trabajo empieza<br>con todo en su lugar.</p><span class="sidebar-rule"></span><div class="user-row"><span class="avatar">${e(user.usuario.slice(0, 2).toUpperCase())}</span><div><strong>${e(user.usuario)}</strong><small>${e(user.rol)}</small></div><button class="icon-button" data-action="logout" aria-label="Cerrar sesión" title="Cerrar sesión">${icon('logout')}</button></div></div></aside><div class="workspace"><header class="topbar"><span>FERRETERÍA EL PROGRESO <span class="slash">/</span> <strong>Operaciones</strong></span><div class="topbar-actions">${themeButton()}<span class="top-tag">${e(user.rol)}</span><button class="icon-button mobile-logout" data-action="logout" aria-label="Cerrar sesión">${icon('logout')}</button></div></header><main id="content" tabindex="-1"><div id="notice" role="alert" hidden></div><div id="pending-area">${pendingMarkup()}</div><div id="page-content"></div><footer class="workspace-footer"><span>El Progreso · Tu trabajo, en orden.</span><span>Precios en USD</span></footer></main></div></div><dialog id="dialog"></dialog>`;
     if (page === 'productos') renderProducts();
     if (page === 'inventario') renderInventory();
     if (page === 'cotizaciones') renderQuotes();
+    if (page === 'usuarios') accounts.renderUsers();
+    if (page === 'cuenta') accounts.renderAccount();
   }
   if (noticeText) notice(noticeText, noticeError);
 }
@@ -166,7 +175,7 @@ function openDialog(title: string, content: string) {
 }
 function productDialog(edit: boolean) {
   const p = edit ? product : null;
-  openDialog(edit ? 'Editar producto' : 'Nuevo producto', `<form id="product-form" class="dialog-form" data-edit="${edit}"><label>Código<input name="codigo" required maxlength="32" pattern="[A-Za-z0-9]([A-Za-z0-9]|-){0,31}" value="${e(p?.codigo || '')}" ${edit ? 'readonly' : ''}></label><label>Descripción<input name="descripcion" required maxlength="160" value="${e(p?.descripcion || '')}"></label><div class="form-grid"><label>Unidad<select name="unidad" ${edit ? 'disabled' : ''}>${['unidad', 'bolsa', 'metro', 'libra', 'galon'].map(u => `<option ${p?.unidad === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label><label>Precio (USD)<input name="precio" inputmode="decimal" required value="${p ? (p.precio_centavos / 100).toFixed(2) : ''}" placeholder="0.00"></label></div><label>Mínimo de existencias<input name="minimo" inputmode="decimal" required value="${p ? p.stock_minimo_milesimas / 1000 : 0}"></label>${edit ? `<label class="checkbox-label"><input name="activo" type="checkbox" ${p?.activo ? 'checked' : ''}> Producto activo</label>` : '<p class="muted">El inventario inicial se registra después, como una entrada.</p>'}<div class="dialog-actions"><button type="button" class="button" data-action="close-dialog">Cancelar</button><button class="button primary" type="submit">Guardar producto</button></div><p class="form-error" role="alert" hidden></p></form>`);
+  openDialog(edit ? 'Editar producto' : 'Nuevo producto', `<form id="product-form" class="dialog-form" data-edit="${edit}"><label>Código<input name="codigo" required maxlength="32" pattern="[A-Za-z0-9]([A-Za-z0-9]|-){0,31}" value="${e(p?.codigo || '')}" ${edit ? 'readonly' : ''}></label><label>Descripción<input name="descripcion" required maxlength="160" value="${e(p?.descripcion || '')}"></label><div class="form-grid"><label>Unidad<select name="unidad" ${edit ? 'disabled' : ''}>${['unidad', 'bolsa', 'metro', 'libra', 'galon'].map(u => `<option ${p?.unidad === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label><label>Precio (USD)<input name="precio" inputmode="decimal" required value="${p ? (p.precio_centavos / 100).toFixed(2) : ''}" placeholder="0.00"></label></div><label>Mínimo de existencias<input name="minimo" inputmode="decimal" required value="${p ? p.stock_minimo_milesimas / 1000 : 0}"></label>${edit ? `<label class="checkbox-label"><input name="activo" type="checkbox" ${p?.activo ? 'checked' : ''}> Producto activo</label>` : '<p class="muted">El inventario inicial se registra después, como una entrada.</p>'}<div class="product-conflict" role="status" hidden><p>Hay una versión más reciente. Tu borrador se conserva; si recargas, se reemplazará por los datos guardados.</p><button type="button" class="button small" data-action="reload-product">Recargar datos actuales</button></div><div class="dialog-actions"><button type="button" class="button" data-action="close-dialog">Cancelar</button><button class="button primary" type="submit">Guardar producto</button></div><p class="form-error" role="alert" hidden></p></form>`);
 }
 function movementDialog() {
   if (!product || !stock) throw new Error('Consulta primero un producto.');
@@ -175,7 +184,8 @@ function movementDialog() {
   openDialog('Registrar movimiento', `<p class="muted">${e(product.descripcion)} · ${e(product.codigo)}</p><form id="movement-form" class="dialog-form"><label>Operación<select name="motivo">${reasons.filter(([r]) => r !== 'inventario_inicial' || stock!.cantidad_movimientos === 0).map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label><label>Cantidad (${e(product.unidad)})<input name="cantidad" inputmode="decimal" required placeholder="Ej. 5"></label><label>Observación<textarea name="observacion" maxlength="500" rows="3" placeholder="Explica el motivo del movimiento"></textarea></label><p class="muted">El movimiento se conserva en el historial. Las correcciones requieren una observación.</p><div class="dialog-actions"><button type="button" class="button" data-action="close-dialog">Cancelar</button><button class="button primary" type="submit">Registrar movimiento</button></div><p class="form-error" role="alert" hidden></p></form>`);
 }
 function showQuote(q: Quote) {
-  openDialog('Cotización emitida', `<span class="eyebrow">${e(q._id.slice(-8).toUpperCase())}</span><div class="quote-dates"><p><span>Emitida</span>${e(date(q.creado_en))}</p><p><span>Válida hasta</span>${e(date(q.valida_hasta))}</p></div><div class="table-scroll"><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>${q.lineas.map(l => `<tr><td>${e(l.descripcion)}<small class="block muted">${e(l.codigo)}</small></td><td>${quantity(l.cantidad_milesimas)} ${e(l.unidad)}</td><td>${money(l.precio_unitario_centavos)}</td><td>${money(l.subtotal_centavos)}</td></tr>`).join('')}</tbody></table></div><div class="quote-total"><span>Total USD</span><strong>${money(q.total_centavos)}</strong></div><p class="muted">Precios originales conservados. Esta cotización no es una factura ni reserva inventario.</p><div class="dialog-actions"><button class="button primary" data-action="close-dialog">Cerrar detalle</button></div>`);
+  displayedQuote = q;
+  openDialog('Cotización emitida', `<span class="eyebrow">${e(q._id.slice(-8).toUpperCase())}</span><div class="quote-dates"><p><span>Emitida</span>${e(date(q.creado_en))}</p><p><span>Válida hasta</span>${e(date(q.valida_hasta))}</p></div><div class="table-scroll"><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>${q.lineas.map(l => `<tr><td>${e(l.descripcion)}<small class="block muted">${e(l.codigo)}</small></td><td>${quantity(l.cantidad_milesimas)} ${e(l.unidad)}</td><td>${money(l.precio_unitario_centavos)}</td><td>${money(l.subtotal_centavos)}</td></tr>`).join('')}</tbody></table></div><div class="quote-total"><span>Total USD</span><strong>${money(q.total_centavos)}</strong></div><p class="muted">Precios originales conservados. Esta cotización no es una factura ni reserva inventario.</p><div class="dialog-actions"><button class="button" data-action="close-dialog">Cerrar detalle</button><button class="button primary" data-action="download-quote">Descargar PDF</button></div><p class="pdf-error form-error" role="alert" hidden></p>`);
 }
 
 function failure(error: unknown, form?: HTMLFormElement) {
@@ -211,10 +221,14 @@ async function sendOperation<T>(operation: Pending): Promise<T> {
   }
 }
 
-api.onExpired = () => {
+function endSession(message: string, error = false) {
+  api.token = null;
   user = null; product = null; stock = null; cart = []; pending = null;
-  noticeText = 'Tu sesión terminó. Inicia sesión para continuar.'; noticeError = true; render();
-};
+  catalog = []; quoteList = []; history = []; displayedQuote = null;
+  accounts.reset();
+  noticeText = message; noticeError = error; render();
+}
+api.onExpired = () => endSession('Tu sesión terminó. Inicia sesión para continuar.', true);
 
 root.addEventListener('submit', event => {
   event.preventDefault();
@@ -230,6 +244,8 @@ root.addEventListener('submit', event => {
       pending = raw ? JSON.parse(raw) as Pending : null;
       if (pending && (pending.owner !== user.usuario || !['/api/movimientos', '/api/cotizaciones'].includes(pending.path) || typeof pending.body?.operacion_id !== 'string')) throw new Error('Revisa el registro de la operación pendiente antes de continuar.');
       form.reset(); page = 'productos'; cursor = ''; cursors = []; search = ''; active = true; noticeText = ''; render();
+    } else if (form.id === 'account-password-form' || form.id === 'user-form') {
+      await accounts.submit(form);
     } else if (form.id === 'search-form') {
       search = getField(form, 'search'); cursor = ''; cursors = []; render();
     } else if (form.id === 'lookup-form') {
@@ -239,7 +255,15 @@ root.addEventListener('submit', event => {
       const unit = edit ? product!.unidad : getField(form, 'unidad') as Product['unidad'];
       const body = { descripcion: getField(form, 'descripcion'), precio_centavos: decimal(getField(form, 'precio'), 2, 100_000_000), stock_minimo_milesimas: units(getField(form, 'minimo'), unit, false) };
       if (edit) {
-        await api.request('/api/productos/' + codePath(product!.codigo), 'PUT', { ...body, revision: product!._rev, activo: !!new FormData(form).get('activo') });
+        try {
+          await api.request('/api/productos/' + codePath(product!.codigo), 'PUT', { ...body, revision: product!._rev, activo: !!new FormData(form).get('activo') });
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 409 && error.code === 'revision_desactualizada') {
+            const conflict = form.querySelector<HTMLElement>('.product-conflict');
+            if (conflict) conflict.hidden = false;
+          }
+          throw error;
+        }
       } else {
         const code = getField(form, 'codigo');
         try { await api.request('/api/productos', 'POST', { ...body, codigo: code, unidad: unit }); }
@@ -283,6 +307,7 @@ root.addEventListener('submit', event => {
 
 root.addEventListener('change', event => {
   const target = event.target as HTMLSelectElement;
+  if (target.id === 'users-filter') { accounts.filter(target.value); return; }
   if (target.id === 'active-filter') { active = target.value === 'true'; cursor = ''; cursors = []; render(); }
 });
 root.addEventListener('click', event => {
@@ -303,7 +328,28 @@ root.addEventListener('click', event => {
     if (action === 'logout') {
       try { await api.request('/api/auth/logout', 'POST'); }
       catch (error) { if (!(error instanceof ApiError && error.status === 401)) throw new Error('No se confirmó el cierre de sesión. Revisa la conexión e inténtalo de nuevo.'); }
-      api.token = null; user = null; product = null; stock = null; cart = []; pending = null; noticeText = ''; render();
+      endSession('');
+    } else if (action === 'new-user') { accounts.userDialog(); }
+    else if (action === 'edit-user') { accounts.userDialog(target.dataset.user); }
+    else if (action === 'refresh-users') { await accounts.loadUsers(); }
+    else if (action === 'download-quote') {
+      if (!displayedQuote) throw new Error('Abre primero una cotización guardada.');
+      const errorNode = root.querySelector<HTMLElement>('.pdf-error');
+      if (errorNode) errorNode.hidden = true;
+      try {
+        const id = displayedQuote._id.replace(/^cotizacion:/, '');
+        const saved = await api.request<Quote>('/api/cotizaciones/' + encodeURIComponent(id));
+        await downloadQuotePdf(saved);
+        notice('PDF generado con los datos originales de la cotización.');
+      } catch (error) {
+        if (errorNode) { errorNode.textContent = error instanceof Error ? error.message : 'No se pudo generar el PDF.'; errorNode.hidden = false; }
+        throw error;
+      }
+    } else if (action === 'reload-product') {
+      if (!product) throw new Error('Abre primero el producto que quieres editar.');
+      product = await api.request<Product>('/api/productos/' + codePath(product.codigo));
+      productDialog(true);
+      root.querySelector<HTMLInputElement>('#product-form [name="descripcion"]')?.focus();
     } else if (action === 'new-product') { productDialog(false); }
     else if (action === 'edit-product') {
       product = await api.request<Product>('/api/productos/' + codePath(target.dataset.code!)); productDialog(true);

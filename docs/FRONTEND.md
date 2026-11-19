@@ -187,6 +187,12 @@ pantalla de acceso; no se guardan contraseñas ni tokens en `localStorage` o
 
 ![Pantalla de acceso](images/frontend-login.png)
 
+**Mi cuenta** permite cambiar la contraseña propia y **Usuarios** permite al
+administrador crear cuentas personales y gestionar accesos. La guía
+[USUARIOS.md](USUARIOS.md) explica los pasos y las comprobaciones. La contraseña
+inicial se conserva hasta que su propietario la cambie; después utiliza la
+nueva desde la pantalla, sin editar `.env`.
+
 ## 8. Usar productos, inventario y cotizaciones
 
 | Pantalla | Funciones de esta versión |
@@ -232,7 +238,8 @@ cd "/home/rodrigo/Documentos/Bases de datos/PROYECTO_BASE_DE_DATOS/frontend"
 npm test
 ```
 
-**Resultado:** 7 pruebas pasaron. Cubren cantidades, centavos, límites, redondeo
+**Resultado actual:** 14 pruebas pasaron: 7 del cliente inicial, 4 del PDF y 3 de cuentas.
+Las pruebas del cliente cubren cantidades, centavos, límites, redondeo
 preciso, escape de contenido y manejo HTTP de sesión, permisos y respuestas inciertas.
 Son pruebas del cliente; no sustituyen los flujos del navegador contra la API real.
 
@@ -256,13 +263,17 @@ Las pérdidas de respuesta fueron simuladas en el navegador, después de que la
 API real persistiera las operaciones. Los productos, movimientos y cotizaciones
 de prueba permanecen en la base. Las capturas corresponden a esta revisión.
 
-## 11. Qué queda para después
+## 11. PDF y siguientes etapas
 
-- Generar el PDF de una cotización usando los datos originales guardados.
-- Añadir pantallas para administrar cuentas y cambiar contraseñas si se incluyen
-  en la siguiente etapa; esas funciones siguen disponibles mediante la API.
-- Ampliar las comprobaciones del navegador a escenarios de conflicto de revisión,
-  paginación con muchos datos y los demás tamaños de pantalla.
+La descarga PDF ya está implementada: **Cotizaciones → Ver detalle → Descargar PDF**.
+Consultar [COTIZACIONES_PDF.md](COTIZACIONES_PDF.md) para los requisitos de sus
+pruebas, formato y resultados verificados.
+
+Las pantallas de cuentas y contraseñas ya están implementadas; consultar
+[USUARIOS.md](USUARIOS.md) para sus flujos y límites.
+- La paginación con 61 productos, los conflictos de revisión y las respuestas
+  retrasadas ya se comprobaron contra la API real. El procedimiento y la limpieza
+  se explican en [PRUEBAS_FRONTEND.md](PRUEBAS_FRONTEND.md).
 - Empaquetar o automatizar el arranque del frontend si se desea incorporarlo a Docker.
 
 El frontend no funciona sin la API local. La prueba de continuidad del backend

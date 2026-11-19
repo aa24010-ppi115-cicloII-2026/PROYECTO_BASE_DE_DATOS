@@ -4,7 +4,7 @@ export class ApiError extends Error {
 export class Api {
   token: string | null = null;
   onExpired = () => {};
-  async request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  async request<T>(path: string, method = 'GET', body?: unknown, options: { expireSessionOn401?: boolean } = {}): Promise<T> {
     let response: Response;
     try {
       response = await fetch(path, {
@@ -15,7 +15,7 @@ export class Api {
     } catch {
       throw new ApiError(0, 'conexion', 'No se pudo confirmar la respuesta. Revisa la conexión con la API.');
     }
-    if (response.status === 401 && this.token) { this.token = null; this.onExpired(); }
+    if (response.status === 401 && this.token && options.expireSessionOn401 !== false) { this.token = null; this.onExpired(); }
     let data;
     try { data = response.status === 204 ? null : await response.json(); }
     catch { throw new ApiError(0, 'respuesta_incierta', 'La respuesta no pudo interpretarse. Comprueba la operación antes de repetirla.'); }

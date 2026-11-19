@@ -4,7 +4,7 @@ Proyecto académico de inventario y cotizaciones de la UES.
 La base principal es CouchDB. La API Rust permite gestionar productos y movimientos,
 consultar existencias e historial, detectar stock mínimo y emitir cotizaciones con
 precios conservados. La primera interfaz TypeScript permite iniciar sesión y
-gestionar productos, inventario y cotizaciones. El PDF sigue pendiente.
+gestionar productos, inventario y cotizaciones. Las cotizaciones guardadas se pueden descargar como PDF.
 
 ## Abrir las pantallas — avance del 17 de noviembre de 2026
 
@@ -21,10 +21,24 @@ cambien las dependencias. Para acceder se utiliza una cuenta de la aplicación;
 las credenciales iniciales son las de `API_BOOTSTRAP_USER` y
 `API_BOOTSTRAP_PASSWORD` del `.env` privado. No usar las credenciales de CouchDB.
 
+Después del primer acceso, **Mi cuenta** permite elegir una contraseña personal.
+Los administradores crean y gestionan cuentas desde **Usuarios**. La contraseña
+de `.env` no cambia al actualizarla en la web: se utiliza la nueva para entrar.
+Consultar [la guía de cuentas personales](docs/USUARIOS.md).
+
 La [guía del frontend](docs/FRONTEND.md) explica los requisitos, comandos, pantallas,
 sesiones y pruebas en orden. El backend completó sus 33 pruebas, permisos,
 indisponibilidad remota, reinicios y respaldo/restauración; el frontend pasó
-7 pruebas del cliente y comprobaciones en navegador contra la API real.
+14 pruebas del cliente, incluidas 4 del PDF y 3 de cuentas, y comprobaciones en navegador contra la API real.
+
+También se comprobó paginación con 61 productos ficticios, recuperación de una
+edición con revisión antigua y una respuesta de búsqueda retrasada. Véase
+[PRUEBAS_FRONTEND.md](docs/PRUEBAS_FRONTEND.md). Para repetir con la contraseña
+actual: `python3 scripts/verificar_frontend.py --usuario admin --pedir-password`.
+
+Para descargar: **Cotizaciones → Ver detalle → Descargar PDF**. La
+[guía de cotizaciones PDF](docs/COTIZACIONES_PDF.md) explica los datos utilizados,
+los recursos locales y las comprobaciones.
 
 ## Punto de avance — 26 de octubre de 2026
 
@@ -51,7 +65,7 @@ consultas y cierre de sesión por HTTP. Los datos originales siguen intactos: cu
 productos, tres movimientos, una cotización y las mismas 95 bolsas de cemento.
 
 **El paso 3 quedó completado en este corte.** La primera interfaz TypeScript se
-añadió el 17 de noviembre; la generación de PDF continúa pendiente.
+añadió el 17 de noviembre y la descarga PDF se incorporó el 18 de noviembre.
 
 Para iniciar sesión como administrador usa el usuario `admin` y la contraseña de
 `API_BOOTSTRAP_PASSWORD` en `.env`. Cambia la contraseña desde `/api/auth/password`
@@ -81,7 +95,8 @@ Después construye y arranca la API y comprueba salud, login, perfil, listado de
 productos, listado de cotizaciones y logout. Una configuración de replicación
 existente diferente detiene la preparación sin sobrescribirla. Tampoco cambia
 contraseñas de cuentas existentes. La comprobación de login usa la contraseña
-de bootstrap: si ya la cambiaste desde la API, esa comprobación requerirá ajuste.
+de bootstrap por defecto. Si ya la cambiaste, usa `--usuario admin --pedir-password`
+para introducir la actual de forma oculta, sin modificar `.env`.
 
 Las credenciales permanecen en `.env`, excluido de Git, y en el documento de
 replicación protegido por CouchDB. No compartas esos archivos/documentos.

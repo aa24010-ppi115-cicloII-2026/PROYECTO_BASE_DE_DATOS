@@ -7,8 +7,9 @@
 El 17 de noviembre se completaron las comprobaciones del backend en la PC de
 Rodrigo y se añadió una primera interfaz TypeScript. Consultar
 [el registro local](INSTALACION_LOCAL.md) y [la guía del frontend](FRONTEND.md)
-para los resultados actuales de implementación. El PDF y el experimento
-comparativo siguen pendientes.
+para los resultados actuales de implementación. La descarga PDF se añadió el
+18 de noviembre; consultar [su guía](COTIZACIONES_PDF.md). El experimento
+comparativo sigue pendiente.
 **Propósito:** poner al equipo en contexto sobre la propuesta académica, el backend actual, la infraestructura y el trabajo pendiente.
 
 ## 1. Resumen ejecutivo

@@ -14,7 +14,7 @@ import time
 from urllib.error import URLError
 import uuid
 
-from iniciar_local import ROOT, request, wait_ready
+from iniciar_local import ROOT, request, wait_ready, access_credentials
 
 
 def check(condition, message):
@@ -23,7 +23,7 @@ def check(condition, message):
 
 
 class Verification:
-    def __init__(self):
+    def __init__(self, username=None, prompt_password=False):
         self.env = {}
         for line in (ROOT / '.env').read_text().splitlines():
             if line.strip() and not line.lstrip().startswith('#') and '=' in line:
@@ -32,6 +32,7 @@ class Verification:
         for key, value in self.env.items():
             check(key not in os.environ or os.environ[key] == value,
                   f'La variable de entorno {key} difiere de .env.')
+        self.login_user, self.login_password = access_credentials(self.env, username, prompt_password)
         self.admin = (self.env['COUCHDB_USER'], self.env['COUCHDB_PASSWORD'])
         self.api = 'http://127.0.0.1:' + self.env.get('API_PORT', '3000')
         self.local = 'http://127.0.0.1:' + self.env.get('COUCHDB_LOCAL_PORT', '5984')
@@ -71,8 +72,8 @@ class Verification:
 
     def login(self, base=None, user=None, password=None):
         return request(base or self.api, '/api/auth/login', method='POST', data={
-            'usuario': user or self.env['API_BOOTSTRAP_USER'],
-            'password': password or self.env['API_BOOTSTRAP_PASSWORD'],
+            'usuario': self.login_user if user is None else user,
+            'password': self.login_password if password is None else password,
         })['token']
 
     def api_request(self, path, method='GET', data=None, allowed=(200,), token=None, base=None):
@@ -341,9 +342,11 @@ class Verification:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument('--usuario', help='Cuenta administradora para las comprobaciones.')
+    parser.add_argument('--pedir-password', action='store_true', help='Pedir la contraseña actual sin mostrarla ni modificar .env.')
+    args = parser.parse_args()
     os.umask(0o077)
-    job = Verification()
+    job = Verification(args.usuario, args.pedir_password)
     print('Informe y respaldo privados: ' + str(job.directory), flush=True)
     success = False
     try:

@@ -4,7 +4,7 @@ import { resolve, sep, extname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('./dist/', import.meta.url)));
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.ttf': 'font/ttf' };
 
 export function makeServer(apiBase = 'http://127.0.0.1:3010') {
   const target = new URL(apiBase);

@@ -20,3 +20,7 @@ dialog{width:min(650px,calc(100vw - 32px));max-height:90dvh;border:1px solid #dc
 .sidebar{background:linear-gradient(165deg,#32184f,#24103f)}.nav-link{color:#baa3cf}.nav-link.selected{background:#b88def20;color:#f7efff}.nav-label{color:#9d7fba}.nav-dot{background:#d0acff}.sidebar-bottom>p{color:#9e81b5}.connection{color:#c6afd9}.user-row small{color:#b194c9}.avatar{background:#bfa0e3;color:#342045}
 .topbar{background:#fdfbff}.top-tag{color:#82629d;background:#f0e8fa;border-color:#e6d9f1}.eyebrow{color:#9472aa}.title-dot{color:#aa77d0}.text-button{color:#80559e}.button.primary{background:#64368d;border-color:#64368d}.button.primary:hover:not(:disabled){background:#75419f}
 .stat.emphasis{background:linear-gradient(120deg,#512a77,#754398);border-color:#68378c}.stat.emphasis>span{color:#d4bee8}.info-strip{background:#f0e9f8;border-color:#e8dcf2}.info-strip strong{color:#89689f}.info-strip p{color:#a08ab1}.skip-link:focus,button:focus-visible,a:focus-visible{outline-color:#ad7bdf}
+
+.product-conflict{padding:15px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.product-conflict p{font-size:.875rem;margin:0 0 12px;line-height:1.6}
+
+.product-conflict .button{font-size:.875rem}

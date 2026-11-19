@@ -11,5 +11,6 @@ await cp('index.html', 'dist/index.html');
 await cp('src/styles.css', 'dist/assets/styles.css');
 await cp('src/login.css', 'dist/assets/login.css');
 await cp('src/themes.css', 'dist/assets/themes.css');
+await cp('src/accounts.css', 'dist/assets/accounts.css');
 await cp('assets', 'dist/assets', { recursive: true });
 console.log('Frontend construido en dist/.');

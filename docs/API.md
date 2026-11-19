@@ -3,7 +3,9 @@
 La API en Rust permite gestionar productos, inventario, cotizaciones y cuentas
 individuales. Se construyó con Axum y se comunica con CouchDB mediante Reqwest.
 La primera interfaz TypeScript está en `frontend/`; consultar [su guía](FRONTEND.md).
-El PDF sigue pendiente. En la PC de Rodrigo la API utiliza el puerto 3010; los
+El PDF se genera en el cliente a partir de la cotización guardada; véase
+[COTIZACIONES_PDF.md](COTIZACIONES_PDF.md). No se añadió una ruta PDF al backend.
+En la PC de Rodrigo la API utiliza el puerto 3010; los
 ejemplos siguientes conservan el puerto predeterminado 3000, configurable con `API_PORT`.
 
 ## Encender
@@ -74,6 +76,10 @@ Las operaciones nuevas guardan el usuario autenticado como actor en movimientos,
 cotizaciones y cambios del catálogo. El actor no se acepta desde el cliente. Los
 siguientes ejemplos usan `TU_SESION` como marcador del token obtenido al iniciar
 sesión.
+
+La interfaz permite gestionar estas cuentas desde **Usuarios** y cambiar la
+contraseña propia desde **Mi cuenta**. Reutiliza las rutas de esta guía; no se
+cambió el backend. Véase [USUARIOS.md](USUARIOS.md).
 
 ## Rutas
 
@@ -296,7 +302,8 @@ contenido. Dos solicitudes concurrentes con ese ID conservan el documento que se
 persistió primero. Las lecturas comprueban conflictos, campos y totales almacenados.
 Los precios de diferentes productos se leen por separado: no se promete una
 instantánea atómica de todo el catálogo frente a ediciones externas simultáneas.
-El PDF sigue pendiente.
+La interfaz descarga el PDF usando este documento persistido, sin volver a
+consultar precios del catálogo. Véase [su guía](COTIZACIONES_PDF.md).
 
 ## Errores
 

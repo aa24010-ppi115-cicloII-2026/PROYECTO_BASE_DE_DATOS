@@ -11,9 +11,11 @@
     "check": "tsc --noEmit",
     "dev": "npm run build && node server.mjs",
     "start": "node server.mjs",
-    "test": "npm run build && node --test --test-isolation=none test/*.test.mjs"
+    "test": "npm run build && node --test --test-isolation=none test/*.test.mjs",
+    "test:browser": "npm run build && node scripts/browser-regression.mjs"
   },
   "devDependencies": {
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "playwright": "1.62.1"
   }
 }

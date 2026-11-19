@@ -475,7 +475,7 @@ y los datos persistidos. No es un comando de apagado habitual.
 Las comprobaciones previstas del backend quedan completadas. Como cuidado del
 respaldo, queda copiarlo a otro dispositivo privado; esa copia externa no se ha hecho.
 El frontend se incorporó después de cerrar estas comprobaciones, como se explica
-desde el paso 14. El PDF sigue pendiente.
+desde el paso 14. La incorporación del PDF se explica en el paso 20.
 La API equivalente con PostgreSQL y las mediciones siguen pendientes si se mantiene
 ese alcance académico.
 
@@ -647,8 +647,8 @@ todavía todos los conflictos de revisión ni paginación con un catálogo grand
 ## 18. Estado después de la primera interfaz
 
 La primera versión local del frontend está implementada y comprobada en los
-flujos anteriores. Sigue pendiente generar el PDF y, si se incluye en la siguiente
-etapa, añadir las pantallas de administración de cuentas y cambio de contraseña.
+flujos anteriores. El PDF se incorpora después, en el paso 20, y las pantallas
+de cuentas y contraseñas en el paso 21.
 La API ya ofrece esas operaciones. El frontend todavía no está incorporado a Docker.
 
 El respaldo verificado anteriormente es anterior a los nuevos datos ficticios del
@@ -684,3 +684,157 @@ git status --short --branch
 `git commit` guarda la versión local. `git push origin cortez` la envía únicamente
 a esa rama. Las dos consultas siguientes permiten comparar el identificador
 remoto con el local; `git status` confirma la sincronización y si quedaron cambios.
+
+
+## 20. Descargar las cotizaciones guardadas como PDF
+
+**Qué hacemos y para qué:** añadir un documento descargable con los datos
+comerciales ya persistidos, conservando el precio y la vigencia originales.
+
+Primero se revisó el modelo de cotización de la API. Después se incorporaron
+pdf-lib, fontkit y fuentes Noto Sans dentro de `frontend/assets/`, con versiones,
+licencias e integridad registradas. Se cargan desde el servidor local cuando
+se pide el PDF; no hay dependencia de un CDN durante el uso. No se cambió Rust
+ni se agregó una ruta PDF al backend.
+
+`frontend/src/quote-pdf.ts` compone el A4 con logo, referencia, fechas originales,
+detalle de productos, total y páginas numeradas. Las descripciones se ajustan
+al ancho y continúan en nuevas páginas cuando hace falta. El documento utiliza
+una presentación clara para imprimir, independientemente del tema visual.
+
+Para descargar: iniciar sesión en el 4173, entrar en **Cotizaciones**, abrir
+**Ver detalle** y pulsar **Descargar PDF**. El cliente consulta de nuevo el
+GET de esa cotización y genera `cotizacion-el-progreso-<UUID>.pdf`; no consulta
+precios del catálogo ni registra una nueva operación. Si falla, el detalle
+muestra el error y permite reintentar.
+
+Antes de las pruebas PDF se comprobó que `pdftotext` ya estaba instalado. Es
+una herramienta de Poppler para inspeccionar el contenido del archivo; se
+necesita para esas pruebas, no para descargar desde el navegador. Luego se
+comprobó TypeScript, la construcción y las pruebas: **11 correctas**, incluidas
+4 nuevas sobre PDF, texto acentuado, importes, fechas, caracteres y paginación.
+La prueba de 100 líneas con descripciones largas produjo 15 páginas y conservó
+todos los productos y un solo total.
+
+Se descargó desde el navegador una cotización real guardada por $0.50. Se
+verificó el archivo con `pdfinfo` y `pdftotext`, se inspeccionó su imagen y se
+simuló un error HTTP 503 seguido de una descarga correcta al reintentar. También
+se revisó el detalle en móvil. No se crearon nuevos datos comerciales para esa
+comprobación; los archivos están en `backups/pdf-verificacion-20261118/`.
+
+Los pasos completos, requisitos y limitaciones de caracteres están explicados
+en [COTIZACIONES_PDF.md](COTIZACIONES_PDF.md). El guardado y publicación de esta
+etapa se registra en el paso 23.
+
+
+## 21. Crear cuentas personales y cambiar contraseñas desde la página
+
+**Qué hacemos y para qué:** sustituir el manejo técnico de contraseñas iniciales
+por pantallas de uso diario, conservando las rutas y permisos de Rust. La
+contraseña inicial aleatoria no era un UUID; el usuario puede elegir una frase
+personal de al menos 12 caracteres.
+
+Primero se revisaron las rutas de cuentas y sesiones ya implementadas. Después
+se añadieron **Mi cuenta**, disponible para cada persona, y **Usuarios**, solo
+para administradores. Si Rodrigo es el único administrador, solo él podrá usar
+la segunda. No se cambió el código Rust, CouchDB ni Compose.
+
+Desde **Usuarios → Crear usuario**, el administrador elige nombre, rol y
+contraseña confirmada. También puede editar accesos, restablecer contraseñas o
+desactivar cuentas sin borrar su historial. **Mi cuenta** permite cambiar la
+contraseña propia; al guardar se cierran las sesiones y se entra con la nueva.
+Una contraseña actual incorrecta se informa sin expulsar una sesión todavía válida.
+La protección del último administrador sigue aplicada por el backend.
+
+Los datos secretos no se guardan en el navegador ni se muestran en listados.
+Los formularios limpian sus contraseñas después de las solicitudes. Si se pierde
+una respuesta de cambio, no se repite a ciegas: se explica cómo comprobar el
+acceso con la nueva y, si no funciona, con la anterior.
+
+Se añadieron `--usuario` y `--pedir-password` a las herramientas de preparación
+y verificación, para usar la cuenta actual desde una terminal sin modificar
+`.env`. Las opciones se comprobaron con credenciales ficticias y sin Docker.
+Esto no cambia el arranque habitual con Compose ni el uso del frontend.
+
+La construcción y **14 pruebas del cliente** pasaron. En navegador se probó
+una cuenta ficticia: alta, confirmación distinta, cambio propio, contraseña
+actual equivocada, revocación de sesiones, edición de rol, restablecimiento,
+desactivación y bloqueo 403 de administración para lectura y vendedor. Las
+pantallas se revisaron a 390 píxeles sin desbordamiento. La cuenta ficticia
+quedó inactiva y las sesiones de prueba se cerraron. La contraseña real del
+administrador se conservó y se confirmó que seguía permitiendo el acceso.
+
+La guía [USUARIOS.md](USUARIOS.md) explica todos los pasos. Estos cambios y los
+PDF se guardan y publican en `cortez` según el paso 23.
+
+
+## 22. Ampliar las pruebas de paginación y conflictos de edición
+
+**Qué hacemos y para qué:** verificar la interfaz con varias páginas de productos,
+ediciones simultáneas y una respuesta que llega tarde, antes de publicar los avances.
+
+Se añadió Playwright como dependencia de desarrollo, se verificó la integridad
+de sus paquetes y se instaló con las versiones fijadas. La prueba utiliza
+Google Chrome ya instalado y la API Rust/CouchDB reales. La guía
+[PRUEBAS_FRONTEND.md](PRUEBAS_FRONTEND.md) explica sus requisitos y límites.
+
+Como Rodrigo cambió la contraseña inicial, los accesos de bootstrap recibieron
+HTTP 401. No se restableció su cuenta ni se guardó su contraseña nueva. Rodrigo
+introdujo la contraseña vigente de forma oculta al ejecutar:
+
+```bash
+python3 scripts/verificar_frontend.py --usuario admin --pedir-password
+```
+
+El comando compila, abre un navegador separado y ejecuta
+`frontend/test/browser-regression.mjs`. La contraseña viaja únicamente por la
+entrada estándar del ejecutor; no se pasa como argumento ni se escribe en informes.
+
+El resultado fue **correcto**: páginas de 25, 25, 11 y 0 registros, sin duplicados
+ni omisiones; regreso correcto; búsqueda y filtros reiniciando sus cursores.
+También se comprobó HTTP 409 ante una revisión antigua, manteniendo intacta la
+versión reciente y conservando el borrador. El nuevo botón **Recargar datos
+actuales** carga la versión vigente de forma explícita y permite guardar después.
+Una búsqueda real retrasada tampoco reemplazó los resultados de una más reciente.
+
+El informe verificado es
+`backups/frontend-2026-11-19T03-34-52-504Z-6r2m0/resultado.json`. Se crearon 61
+productos ficticios de prefijo exclusivo y quedaron los 61 inactivos. No hubo
+limpieza pendiente ni cambios en productos anteriores, contraseñas o roles.
+Las 14 pruebas del cliente y la comprobación de tipos también pasaron.
+
+## 23. Guardar y publicar PDF, cuentas y pruebas en GitHub
+
+**Qué hacemos y para qué:** conservar los avances verificados en la rama de
+Rodrigo. Se revisan el estado, los cambios y las exclusiones antes del commit.
+Las credenciales, informes privados, respaldos, dependencias instaladas y
+construcciones quedan fuera de Git.
+
+Desde la carpeta principal se seleccionan los archivos de frontend, scripts
+y documentación; después se ejecuta:
+
+```bash
+git diff --cached --check
+git commit -m "Completa PDF, cuentas personales y pruebas del frontend"
+git push origin cortez
+git ls-remote --heads origin cortez main
+git rev-parse HEAD
+git status --short --branch
+```
+
+El primer comando revisa el cambio seleccionado. El commit conserva la versión
+local; el push la envía a `cortez`. Las consultas posteriores comprueban que
+GitHub coincide con el identificador local y que no quedaron cambios pendientes.
+No se hace merge ni se publica en `main`; tampoco se despliega un servidor en internet.
+
+## Pendiente fuera de estos dos pasos: copia externa del respaldo
+
+El respaldo comprobado sigue en el mismo disco de la PC. Para protegerse de
+una falla del disco hace falta conservar una copia privada en otro dispositivo,
+como una memoria USB o un disco externo. Esta tarea no se realizó: el pedido
+actual abarca publicar los avances y ampliar las pruebas.
+
+El respaldo conserva el estado de la fecha en que fue creado. Las cuentas,
+contraseñas y datos que cambiaron después no están en esa copia. Antes de hacer
+la copia externa conviene generar y verificar un respaldo actualizado. Debe
+mantenerse privado porque incluye credenciales y estado interno del sistema.

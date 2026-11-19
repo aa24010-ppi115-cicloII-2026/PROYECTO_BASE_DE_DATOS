@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Prepara CouchDB y arranca la API local, sin cargar datos comerciales."""
 import base64
+import argparse
+import getpass
 import json
 import os
 from pathlib import Path
@@ -54,7 +56,25 @@ def compose(*args):
     subprocess.run(["docker", "compose", *args], cwd=ROOT, check=True)
 
 
+def access_credentials(env, username=None, prompt=False):
+    """Bootstrap por defecto; la contraseña actual puede pedirse sin guardarla."""
+    user = username or env.get("API_BOOTSTRAP_USER", "")
+    if prompt:
+        if not sys.stdin.isatty():
+            raise RuntimeError("Usa --pedir-password desde una terminal interactiva; la contraseña no se pasa como argumento.")
+        password = getpass.getpass("Contraseña actual de la aplicación: ")
+    else:
+        password = env.get("API_BOOTSTRAP_PASSWORD", "")
+    if not user or not password:
+        raise RuntimeError("Indica una cuenta de la aplicación con --usuario y --pedir-password.")
+    return user, password
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--usuario", help="Cuenta de la aplicación para comprobar el acceso.")
+    parser.add_argument("--pedir-password", action="store_true", help="Pedir la contraseña actual sin mostrarla ni modificar .env.")
+    args = parser.parse_args()
     os.chdir(ROOT)
     env_path = ROOT / ".env"
     if not env_path.exists():
@@ -135,8 +155,9 @@ def main():
     compose("up", "-d", "--build", "api")
     api = "http://127.0.0.1:" + env.get("API_PORT", "3000")
     wait_ready(api, "/health")
+    login_user, login_password = access_credentials(env, args.usuario, args.pedir_password)
     session = request(api, "/api/auth/login", method="POST", data={
-        "usuario": env["API_BOOTSTRAP_USER"], "password": env["API_BOOTSTRAP_PASSWORD"],
+        "usuario": login_user, "password": login_password,
     })
     token = session["token"]
     try:
