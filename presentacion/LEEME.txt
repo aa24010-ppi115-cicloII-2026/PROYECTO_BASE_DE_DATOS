@@ -1,0 +1,16 @@
+FERRETERÍA EL PROGRESO — PRESENTACIÓN DEL PROYECTO
+
+El_Progreso.pptx: 17 diapositivas editables, formato 16:9 y guion en notas.
+El_Progreso.html: archivo autónomo; abrir con doble clic en Chrome o Firefox.
+Guion_El_Progreso.docx: guion aparte, tiempos, indicaciones y preguntas preparadas.
+Las versiones PDF permiten compartir o imprimir.
+
+HTML: flechas o espacio para avanzar; F para pantalla completa; N para guion; Esc para cerrar el guion. También dispone de botones. Imprimir / PDF abre el diálogo del navegador: elegir orientación horizontal, gráficos de fondo y sin encabezados ni pies.
+
+Duración orientativa: 15 minutos. No requiere internet. Las imágenes están incrustadas. Las notas del HTML se ven en la misma pantalla: cerrarlas antes de proyectar. En PowerPoint usar Vista del moderador para ver las notas en la pantalla personal.
+
+EVIDENCIA
+Contenido basado en el código y documentos del repositorio, revisados el 20/11/2026. Las cifras de pruebas corresponden a comprobaciones documentadas, no a una ejecución nueva. El remoto es simulado. La comparación PostgreSQL sigue pendiente. No se accedió a credenciales ni se modificó la base de datos para elaborar estos materiales.
+
+REGENERAR
+Python 3 con python-pptx==1.0.2, python-docx==1.2.0 y Pillow. Ejecutar python generar.py. Los PDF se exportan por separado con LibreOffice.

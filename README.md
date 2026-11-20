@@ -1,5 +1,18 @@
 # Ferretería El Progreso
 
+## Presentación del proyecto
+
+La exposición está en [`presentacion/`](presentacion/):
+[PowerPoint editable](presentacion/El_Progreso.pptx),
+[presentación HTML autónoma](presentacion/El_Progreso.html) y
+[presentación PDF](presentacion/El_Progreso.pdf).
+El [guion en Word](presentacion/Guion_El_Progreso.docx) y
+su [versión PDF](presentacion/Guion_El_Progreso.pdf) incluyen texto para exponer,
+tiempos, indicaciones y preguntas posibles. Son 17 diapositivas para unos 15 minutos.
+Para usar el HTML, descargarlo y abrirlo en el navegador; funciona sin internet.
+Las cifras de pruebas corresponden a resultados documentados, no a una nueva
+ejecución. Consultar [las instrucciones](presentacion/LEEME.txt).
+
 Proyecto académico de inventario y cotizaciones de la UES.
 La base principal es CouchDB. La API Rust permite gestionar productos y movimientos,
 consultar existencias e historial, detectar stock mínimo y emitir cotizaciones con
