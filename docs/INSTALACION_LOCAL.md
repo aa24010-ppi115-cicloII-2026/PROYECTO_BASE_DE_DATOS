@@ -1100,6 +1100,15 @@ conserva su versión. No se incluyen `.env`, credenciales, respaldos ni cachés.
 El resultado de publicación se confirma después de ejecutar las verificaciones,
 sin confundirlo con el despliegue Docker que aún requiere reconstrucción.
 
+## Demostrar el flujo desde la aplicación
+
+Abre la web con el diseño actualizado en 4173 (Node) o 4174 (Docker tras
+reconstruir el frontend) e ingresa con tu cuenta administradora. El guion
+explica cómo crear datos ficticios desde Productos, registrar entradas y ventas,
+emitir una cotización y descargar su PDF. También incluye la revisión de
+permisos y la consulta de lo guardado tras volver a iniciar sesión.
+[Guion de la demostración](../presentacion/DEMO_EN_VIVO.md)
+
 ## 28. Pendientes después de este corte
 
 1. **Actualizar y verificar el respaldo:** el respaldo anterior no incluye las
